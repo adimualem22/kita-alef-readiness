@@ -114,6 +114,11 @@ export function AppProvider({ children }) {
     return log;
   }, []);
 
+  const discardRun = useCallback(async (id) => {
+    commitRuns(runsRef.current.filter((r) => r.id !== id));
+    await db.deleteRun(id);
+  }, []);
+
   const resetAll = useCallback(async () => {
     await db.clearAll();
     setPrefs({ lastBackupAt: '' });
@@ -123,12 +128,12 @@ export function AppProvider({ children }) {
   }, []);
 
   const value = useMemo(() => ({
-    ...state, reload: load, saveProfile, patchRun, startRun, finishRun, attachAiReport, adoptReportPlan, createStarterPlan, addPracticeLog, resetAll,
+    ...state, reload: load, saveProfile, patchRun, startRun, finishRun, attachAiReport, adoptReportPlan, createStarterPlan, addPracticeLog, resetAll, discardRun,
     parentUnlocked: () => Date.now() < unlockedUntil,
     unlockParent: () => setUnlockedUntil(Date.now() + GATE_MS),
     lockParent: () => setUnlockedUntil(0),
     gateOpen: Date.now() < unlockedUntil,
-  }), [state, unlockedUntil, load, saveProfile, patchRun, startRun, finishRun, attachAiReport, adoptReportPlan, createStarterPlan, addPracticeLog, resetAll]);
+  }), [state, unlockedUntil, load, saveProfile, patchRun, startRun, finishRun, attachAiReport, adoptReportPlan, createStarterPlan, addPracticeLog, resetAll, discardRun]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

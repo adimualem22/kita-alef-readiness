@@ -2,7 +2,7 @@
 // Two alternate cognitive item sets (A / B) rotate between assessment runs.
 import { W } from './vocab.js';
 import {
-  wordQ, countQ, digitQ, qtyQ, compareQ, neighborQ, plusQ, takeQ, shapeQ, sceneQ, patternQ, oddQ,
+  wordQ, rhymeQ, countQ, digitQ, qtyQ, compareQ, neighborQ, plusQ, takeQ, shapeQ, sceneQ, patternQ, oddQ,
   clapQ, seqQ, letterQ, listenItem,
 } from './itemKit.js';
 
@@ -99,10 +99,8 @@ const literacy = {
       'אמרו: "נשמע מילה ונמחא כף על כל חלק בה, כמו בַּ-לוֹן." הדגימו עם המילה הראשונה. אל תספרו בקול עבור הילד.',
       [clapQ(W.tree, 1), clapQ(W.dog, 2), clapQ(W.banana, 3), clapQ(W.helicopter, 4)]),
     itemsTask('rhy', 'literacy', 'rhyme', 'מילים שמתחרזות', '🎵',
-      'אמרו: "נחפש מילה ששומעת דומה בסוף, כמו חתול – שוקול." הילד בוחר תמונה. אפשר לחזור על המילים בקול.',
-      [wordQ('אֵיזוֹ מִלָּה מִתְחַרֶזֶת עִם בַּלוֹן?', 'מי מתחרז עם בלון?', W.watch, [W.dog, W.tree], { visual: { t: 'big', text: W.balloon.e } }),
-       wordQ('אֵיזוֹ מִלָּה מִתְחַרֶזֶת עִם אַרְנָב?', 'מי מתחרז עם ארנב?', W.star, [W.fish, W.elephant], { visual: { t: 'big', text: W.rabbit.e } }),
-       wordQ('אֵיזוֹ מִלָּה מִתְחַרֶזֶת עִם מַיִם?', 'מי מתחרז עם מים?', W.sky, [W.horse, W.chair], { visual: { t: 'big', text: W.water.e } })]),
+      'אמרו: "נחפש מילה ששומעת דומה בסוף, כמו דג – גג." הילד בוחר תמונה. אפשר לחזור על המילים בקול ולהדגיש את הסוף.',
+      [rhymeQ(W.balloon, W.window, [W.dog, W.tree]), rhymeQ(W.horse, W.bus, [W.flower, W.fish]), rhymeQ(W.cow, W.boat, [W.balloon, W.fish])]),
     itemsTask('open', 'literacy', 'openingSound', 'איך מתחילה המילה?', '🔤',
       'אמרו: "נחפש מילה שמתחילה באותו צליל." אפשר להאריך את הצליל הראשון בקול. אל תגידו את שם האות.',
       [wordQ('מָה מַתְחִיל בְּאוֹתוֹ צְלִיל כְּמוֹ בַּלוֹן?', 'מי מתחיל כמו בלון?', W.banana, [W.dog, W.tree], { visual: { t: 'big', text: W.balloon.e } }),
@@ -144,12 +142,10 @@ const literacy = {
   B: [
     itemsTask('syl', 'literacy', 'syllables', 'מוחאים כפיים', '👏',
       'אמרו: "נשמע מילה ונמחא כף על כל חלק בה." הדגימו עם המילה הראשונה. אל תספרו בקול עבור הילד.',
-      [clapQ(W.fish, 1), clapQ(W.butterfly, 2), clapQ(W.car, 3), clapQ(W.tv, 4)]),
+      [clapQ(W.fish, 1), clapQ(W.cat, 2), clapQ(W.car, 3), clapQ(W.tv, 4)]),
     itemsTask('rhy', 'literacy', 'rhyme', 'מילים שמתחרזות', '🎵',
-      'אמרו: "נחפש מילה ששומעת דומה בסוף." הילד בוחר תמונה. אפשר לחזור על המילים בקול.',
-      [wordQ('אֵיזוֹ מִלָּה מִתְחַרֶזֶת עִם מִשְׁקָפַיִם?', 'מי מתחרז עם משקפיים?', W.bicycle, [W.fish, W.tree], { visual: { t: 'big', text: W.glasses.e } }),
-       wordQ('אֵיזוֹ מִלָּה מִתְחַרֶזֶת עִם אַפְרוֹחַ?', 'מי מתחרז עם אפרוח?', W.key, [W.elephant, W.banana], { visual: { t: 'big', text: W.chick.e } }),
-       wordQ('אֵיזוֹ מִלָּה מִתְחַרֶזֶת עִם פַּעֲמוֹן?', 'מי מתחרז עם פעמון?', W.phone, [W.horse, W.door], { visual: { t: 'big', text: W.bell.e } })]),
+      'אמרו: "נחפש מילה ששומעת דומה בסוף, כמו חלון – בלון." הילד בוחר תמונה. אפשר לחזור על המילים בקול ולהדגיש את הסוף.',
+      [rhymeQ(W.house, W.olive, [W.ball, W.sun]), rhymeQ(W.elephant, W.rocket, [W.cake, W.chair]), rhymeQ(W.camel, W.port, [W.apple, W.book])]),
     itemsTask('open', 'literacy', 'openingSound', 'איך מתחילה המילה?', '🔤',
       'אמרו: "נחפש מילה שמתחילה באותו צליל." אפשר להאריך את הצליל הראשון. אל תגידו את שם האות.',
       [wordQ('מָה מַתְחִיל בְּאוֹתוֹ צְלִיל כְּמוֹ פִּיל?', 'מי מתחיל כמו פיל?', W.flower, [W.milk, W.horse], { visual: { t: 'big', text: W.elephant.e } }),
@@ -209,7 +205,7 @@ const math = {
       takeQ('הָיוּ שֵׁשׁ עוּגִיּוֹת עַל הַצַּלַּחַת. אָכַלְנוּ שְׁתַּיִם. כַּמָּה עוּגִיּוֹת נִשְׁאֲרוּ?', '🍪', 6, 2, [3, 5])]),
     mt('shp', 'math', 'shapes', [shapeQ('triangle', ['circle', 'square']), shapeQ('rectangle', ['triangle', 'circle'], 1), shapeQ('circle', ['square', 'rectangle'], 2), shapeQ('square', ['triangle', 'rectangle'], 3)]),
     mt('pos', 'math', 'position', [sceneQ('above', ['below', 'beside']), sceneQ('between', ['beside', 'above']), sceneQ('right', ['left', 'above'])]),
-    mt('pat', 'math', 'patterns', [patternQ(['🍎', '🍌', '🍎', '🍌', '🍎'], '🍌', ['🍎', '🍇']), patternQ(['🐶', '🐶', '🐱', '🐶', '🐶'], '🐱', ['🐶', '🐰']), patternQ(['🔴', '🔵', '🔴', '🔵', '🔴'], '🔵', ['🔴', '🟡'])]),
+    mt('pat', 'math', 'patterns', [patternQ(['🍎', '🍌', '🍎', '🍌', '🍎'], '🍌', ['🍎', '🍇']), patternQ(['🐶', '🐶', '🐱', '🐶', '🐶'], '🐱', ['🐶', '🐰']), patternQ(['🟡', '🟢', '🟡', '🟢', '🟡'], '🟢', ['🟡', '🔴'])]),
     mt('srt', 'math', 'sorting', [oddQ(['🍎', '🍌', '🍇'], '🚗'), oddQ(['🐶', '🐱', '🐰'], '🪑')]),
   ],
   B: [

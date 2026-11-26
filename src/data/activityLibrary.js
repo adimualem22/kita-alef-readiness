@@ -1,7 +1,7 @@
 // Pre-authored Hebrew activity library (all four domains). Every child-facing prompt has niqqud `speechText`.
 import { W } from './vocab.js';
 import {
-  wordQ, countQ, digitQ, qtyQ, compareQ, neighborQ, plusQ, takeQ, shapeQ, sceneQ, patternQ, oddQ,
+  wordQ, rhymeQ, countQ, digitQ, qtyQ, compareQ, neighborQ, plusQ, takeQ, shapeQ, sceneQ, patternQ, oddQ,
   clapQ, seqQ, letterQ, listenItem,
 } from './itemKit.js';
 
@@ -22,11 +22,10 @@ const GAMES = [
     [clapQ(W.tree, 1), clapQ(W.cat, 2), clapQ(W.apple, 3), clapQ(W.cookie, 3)], 'g-syl-2'),
   game('g-syl-2', cog, 'syllables', 2, 'מילים ארוכות לכפיים', '👏', 'הַפַּעַם הַמִּלִּים אֲרֻכּוֹת יוֹתֵר. מוּכָנִים לִמְחוֹא?', 'מילים של 3–4 הברות. אם הילד מתקשה, מחאו יחד לאט.',
     [clapQ(W.icecream, 3), clapQ(W.bicycle, 4), clapQ(W.tomato, 4), clapQ(W.helicopter, 4)]),
-  game('g-rhy-1', cog, 'rhyme', 1, 'חרוזים מצחיקים', '🎵', 'מִי מִתְחַרֵז עִם מִי? בּוֹאוּ נִמְצָא זוּגוֹת שֶׁנִּשְׁמָעִים דּוֹמִים בַּסּוֹף!', 'הקפידו לחזור על שתי המילים בקול כדי שהילד ישמע את הסיום הדומה. אפשר להמציא חרוזים מצחיקים יחד.',
-    [wordQ('אֵיזוֹ מִלָּה מִתְחַרֶזֶת עִם מַיִם?', 'מי מתחרז עם מים?', W.sky, [W.elephant, W.house], { visual: { t: 'big', text: W.water.e } }),
-     wordQ('אֵיזוֹ מִלָּה מִתְחַרֶזֶת עִם כּוֹכָב?', 'מי מתחרז עם כוכב?', W.milk, [W.bird, W.cake], { visual: { t: 'big', text: W.star.e } }),
-     wordQ('אֵיזוֹ מִלָּה מִתְחַרֶזֶת עִם בַּלוֹן?', 'מי מתחרז עם בלון?', W.phone, [W.cow, W.rain], { visual: { t: 'big', text: W.balloon.e } }),
-     wordQ('אֵיזוֹ מִלָּה מִתְחַרֶזֶת עִם שָׁעוֹן?', 'מי מתחרז עם שעון?', W.bell, [W.banana, W.moon], { visual: { t: 'big', text: W.watch.e } })]),
+  game('g-rhy-1', cog, 'rhyme', 1, 'חרוזים מצחיקים', '🎵', 'מִי מִתְחַרֵז עִם מִי? בּוֹאוּ נִמְצָא זוּגוֹת שֶׁנִּשְׁמָעִים דּוֹמִים בַּסּוֹף!', 'הקפידו לחזור על שתי המילים בקול ולהדגיש את הסיום הדומה. אפשר להמציא חרוזים מצחיקים יחד.',
+    [rhymeQ(W.tree, W.clown, [W.house, W.cow]), rhymeQ(W.fish, W.roof, [W.balloon, W.hand]), rhymeQ(W.candle, W.fence, [W.dog, W.apple]), rhymeQ(W.wall, W.pot, [W.elephant, W.window])], 'g-rhy-2'),
+  game('g-rhy-2', cog, 'rhyme', 2, 'עוד חרוזים', '🎶', 'בּוֹאוּ נִמְצָא עוֹד מִלִּים שֶׁמִּתְחָרְזוֹת!', 'הדגישו את ההברה האחרונה בכל זוג. אפשר לנסות להמציא עוד מילה שמתחרזת.',
+    [rhymeQ(W.girl, W.icecream, [W.horse, W.tree]), rhymeQ(W.apple, W.wind, [W.house, W.chair]), rhymeQ(W.house, W.olive, [W.ball, W.sun])]),
   game('g-open-1', cog, 'openingSound', 1, 'צליל ראשון', '🔤', 'אֲנִי שׁוֹמֵעַ מִלָּה, וְאַתֶּם מוֹצְאִים מִלָּה שֶׁמַּתְחִילָה בְּאוֹתוֹ צְלִיל.', 'הארכו את הצליל הראשון של המילה ("תּתּתפוח"). אל תגידו את שם האות אלא את הצליל.',
     [wordQ('מָה מַתְחִיל בְּאוֹתוֹ צְלִיל כְּמוֹ תַּפּוּחַ?', 'מי מתחיל כמו תפוח?', W.strawberry, [W.bear, W.dog], { visual: { t: 'big', text: W.apple.e } }),
      wordQ('מָה מַתְחִיל בְּאוֹתוֹ צְלִיל כְּמוֹ דֹּב?', 'מי מתחיל כמו דוב?', W.door, [W.tree, W.horse], { visual: { t: 'big', text: W.bear.e } }),
@@ -74,7 +73,7 @@ const GAMES = [
   game('g-cmp-1', cog, 'comparison', 1, 'יותר, פחות, שווה', '⚖️', 'בְּאֵיזוֹ קְבוּצָה יֵשׁ יוֹתֵר? בְּאֵיזוֹ פָּחוֹת? אוֹ שֶׁהֵן שָׁווֹת?', 'התאימו חפצים אחד לאחד (קו בין כל שני חפצים) כדי להראות מי "יותר".',
     [compareQ('🐥', 4, 7, 'more'), compareQ('🍓', 8, 3, 'less'), compareQ('🎈', 5, 5, 'more'), compareQ('⭐', 9, 6, 'more')]),
   game('g-nb-1', cog, 'neighbors', 1, 'השכנים של המספר', '↔️', 'לְכָל מִסְפָּר יֵשׁ שָׁכֵן לִפְנֵי וְשָׁכֵן אַחֲרָיו. בּוֹאוּ נִמְצָא אוֹתָם!', 'השתמשו בציר מספרים על הרצפה (נייר דבק ופתקים) וקפצו עליו.',
-    [neighborQ(3, 'after', [2, 5]), neighborQ(5, 'before', [6, 3]), neighborQ(8, 'after', [7, 10]), neighborQ(7, 'before', [8, 5])]),
+    [neighborQ(3, 'after', [2, 5]), neighborQ(9, 'before', [10, 7]), neighborQ(8, 'after', [7, 10]), neighborQ(7, 'before', [8, 5])]),
   game('g-add-1', cog, 'addSub', 1, 'סיפורי חיבור וחיסור', '🍎', 'אֲנִי מְסַפֵּר סִפּוּר קָטָן עִם מִסְפָּרִים. עֲזְרוּ לִי לִפְתֹּר.', 'השתמשו בחפצים אמיתיים. "יש לך 3, קיבלת עוד 2 – בואו נספור הכל".',
     [plusQ('לְמִיכַל יֵשׁ שְׁתֵּי תַּפּוּחִים. אִמָּא נָתְנָה לָהּ עוֹד שְׁתַּיִם. כַּמָּה תַּפּוּחִים יֵשׁ לָהּ עַכְשָׁיו?', '🍎', 2, 2, [3, 5]),
      takeQ('יֵשׁ חֲמִשָּׁה צִפֳּרִים עַל הָעֵץ. שְׁתַּיִם עָפוּ. כַּמָּה צִפֳּרִים נִשְׁאֲרוּ?', '🐦', 5, 2, [2, 4]),

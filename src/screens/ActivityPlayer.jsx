@@ -1,4 +1,7 @@
 import React, { useEffect, useState } from 'react';
+import * as db from '../utils/storageDB.js';
+import IntroCard from '../components/IntroCard.jsx';
+import { getActivityIntro } from '../data/introData.js';
 import { useApp } from '../context/AppContext.jsx';
 import { DOMAINS } from '../data/assessmentData.js';
 import { PRACTICE_RATINGS } from '../data/practiceLabels.js';
@@ -35,13 +38,14 @@ function Done({ activity, photo, onSaved }) {
   );
 }
 
-function GameBody({ activity, onFinish }) {
-  const [i, setI] = useState(0);
+function GameBody({ activity, startIndex, onFinish }) {
+  const [i, setI] = useState(startIndex || 0);
   const items = activity.game.items;
+  const advance = (n) => { setI(n); db.setMeta('practiceDraft', { activityId: activity.id, itemIndex: n }).catch(() => {}); };
   return (
     <>
       <ItemPlayer key={items[i].id} item={items[i]} mode="practice" hintBoost={!!activity.hintBoost}
-        onDone={() => { if (i + 1 >= items.length) onFinish(); else setI(i + 1); }} />
+        onDone={() => { if (i + 1 >= items.length) onFinish(); else advance(i + 1); }} />
       <div className="mt-4 flex justify-center gap-1">{items.map((_, k) => <span key={k} className={`h-2.5 w-2.5 rounded-full ${k <= i ? 'bg-sun-500' : 'bg-sun-200'}`} />)}</div>
     </>
   );
@@ -93,27 +97,52 @@ function MissionBody({ activity, onFinish, photo, setPhoto }) {
   );
 }
 
-export default function ActivityPlayer({ activity, onClose }) {
+export default function ActivityPlayer({ activity, onClose, onHome }) {
   const { speakAuto, stop } = useHebrewTTS();
   const [finished, setFinished] = useState(false);
   const [photo, setPhoto] = useState(null);
-  useEffect(() => { const t = setTimeout(() => { if (activity.kind !== 'game') speakAuto(activity.speechText); }, 350); return () => { clearTimeout(t); stop(); }; }, [activity.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  const dom = DOMAINS[activity.domain];
+  const [loaded, setLoaded] = useState(false);
+  const [startIndex, setStartIndex] = useState(0);
+  const [showIntro, setShowIntro] = useState(true);
   const isGame = activity.kind === 'game' && activity.game?.items?.length;
+
+  useEffect(() => {
+    let alive = true;
+    db.getMeta('practiceDraft').then((d) => {
+      if (!alive) return;
+      if (d && d.activityId === activity.id && d.itemIndex > 0 && isGame) { setStartIndex(d.itemIndex); setShowIntro(false); }
+      setLoaded(true);
+    }).catch(() => alive && setLoaded(true));
+    return () => { alive = false; stop(); };
+  }, [activity.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!loaded || showIntro || isGame) return undefined;
+    const t = setTimeout(() => speakAuto(activity.speechText), 350);
+    return () => clearTimeout(t);
+  }, [loaded, showIntro]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const finish = () => { setFinished(true); db.setMeta('practiceDraft', null).catch(() => {}); };
+  const dom = DOMAINS[activity.domain];
   return (
     <div className="child-zone fixed inset-0 z-40 flex flex-col bg-[#fff8e7]">
-      <header className="flex items-center gap-2 border-b border-sun-200 bg-sun-100 px-3 py-2">
-        <button type="button" onClick={() => { stop(); onClose(); }} className="tap rounded-xl bg-white px-3 py-2 text-sm font-bold text-navy-700 shadow">⏸ שמור וצא להפסקה</button>
-        <div className="flex-1 truncate text-center font-bold text-navy-700">{activity.icon} {activity.title}</div>
-        <span className="rounded-full px-2 py-1 text-xs font-bold text-white" style={{ background: dom.color }}>{dom.short}</span>
+      <header className="border-b border-sun-200 bg-sun-100 px-3 py-2">
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={() => { stop(); onHome(); }} className="tap rounded-xl bg-white px-3 py-2 text-sm font-bold text-navy-700 shadow">🏠 חזרה להתחלה</button>
+          <button type="button" onClick={() => { stop(); onClose(); }} className="tap flex-1 rounded-xl bg-white px-2 py-2 text-xs font-bold text-navy-700 shadow">⏸ שמור וצא להפסקה</button>
+          <span className="rounded-full px-2 py-1 text-xs font-bold text-white" style={{ background: dom.color }}>{dom.short}</span>
+        </div>
+        <div className="mt-1 truncate text-center text-sm font-bold text-navy-700">{activity.icon} {activity.title}</div>
       </header>
       <main className="mx-auto w-full max-w-lg flex-1 overflow-y-auto px-4 py-4">
-        {finished ? <Done activity={activity} photo={photo} onSaved={onClose} /> : (
+        {!loaded ? null : finished ? <Done activity={activity} photo={photo} onSaved={onClose} /> : showIntro ? (
+          <IntroCard key={activity.id} intro={getActivityIntro(activity)} onStart={() => setShowIntro(false)} />
+        ) : (
           <>
             {!isGame && (<><ScriptBox /><div className="mb-4 flex justify-center"><ReadAgainButton text={activity.speechText} /></div></>)}
             {isGame
-              ? (<><p className="mb-3 rounded-2xl bg-white p-3 text-center text-sm text-navy-700 shadow">💬 {activity.parentScript}</p><GameBody activity={activity} onFinish={() => setFinished(true)} /></>)
-              : <MissionBody activity={activity} photo={photo} setPhoto={setPhoto} onFinish={() => setFinished(true)} />}
+              ? (<><p className="mb-3 rounded-2xl bg-white p-3 text-center text-sm text-navy-700 shadow">💬 {activity.parentScript}</p><GameBody activity={activity} startIndex={startIndex} onFinish={finish} /></>)
+              : <MissionBody activity={activity} photo={photo} setPhoto={setPhoto} onFinish={finish} />}
           </>
         )}
       </main>

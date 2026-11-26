@@ -41,6 +41,7 @@ export const getPlan = () => getMeta('adaptivePlan');
 export const savePlan = (p) => setMeta('adaptivePlan', p);
 export const getRuns = () => tx('assessmentRuns', 'readonly', (s) => wrap(s.getAll())).then((r) => r.sort((a, b) => a.runNumber - b.runNumber));
 export const saveRun = (run) => tx('assessmentRuns', 'readwrite', (s) => wrap(s.put(run)));
+export const deleteRun = (id) => tx('assessmentRuns', 'readwrite', (s) => wrap(s.delete(id)));
 export const getLogs = () => tx('practiceLogs', 'readonly', (s) => wrap(s.getAll())).then((r) => r.sort((a, b) => a.completedAt.localeCompare(b.completedAt)));
 export const addLog = (log) => tx('practiceLogs', 'readwrite', (s) => wrap(s.put(log)));
 

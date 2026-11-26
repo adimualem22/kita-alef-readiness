@@ -21,7 +21,7 @@ export default function App() {
     <div className="flex h-full flex-col">
       <div className="flex-1 overflow-y-auto">
         {tab === 'journey' && <JourneyScreen goParent={() => setTab('parent')} />}
-        {tab === 'practice' && <PracticeScreen />}
+        {tab === 'practice' && <PracticeScreen goHome={() => setTab('journey')} />}
         {tab === 'parent' && <ParentArea goJourney={() => setTab('journey')} />}
       </div>
       <nav className="safe-bottom z-30 grid grid-cols-3 border-t-2 border-sun-200 bg-white no-print" aria-label="ניווט ראשי">

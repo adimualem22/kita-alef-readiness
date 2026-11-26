@@ -6,7 +6,8 @@ import { useHebrewTTS } from '../hooks/useHebrewTTS.js';
 import { tapSound } from '../utils/sfx.js';
 
 export default function JourneyScreen({ goParent }) {
-  const { runs, logs, startRun, finishRun, profile } = useApp();
+  const { runs, logs, startRun, finishRun, discardRun, profile } = useApp();
+  const [confirmReset, setConfirmReset] = useState(false);
   const { speak } = useHebrewTTS();
   const [running, setRunning] = useState(null); // { runId, index }
   const [finished, setFinished] = useState(false);
@@ -91,6 +92,20 @@ export default function JourneyScreen({ goParent }) {
               </section>
             );
           })}
+          <div className="mt-2 flex flex-col gap-2 text-sm">
+            <button type="button" onClick={() => begin(0)} className="tap rounded-xl bg-white py-2 font-bold text-navy-700 shadow">↩️ חזרה לצעד הראשון (התשובות נשמרות)</button>
+            {!confirmReset ? (
+              <button type="button" onClick={() => setConfirmReset(true)} className="tap rounded-xl bg-white py-2 font-bold text-slate-500 shadow">🔄 התחלה מחדש מאפס</button>
+            ) : (
+              <div className="rounded-xl bg-orange-50 p-3 text-center">
+                <p className="mb-2 font-bold text-orange-800">למחוק את המסע הנוכחי (כולל התשובות והתמונות שלו) ולהתחיל נקי?</p>
+                <div className="flex justify-center gap-2">
+                  <button type="button" onClick={async () => { await discardRun(active.id); setConfirmReset(false); }} className="tap rounded-xl bg-orange-500 px-4 py-2 font-bold text-white">כן, למחוק ולהתחיל מחדש</button>
+                  <button type="button" onClick={() => setConfirmReset(false)} className="tap rounded-xl bg-white px-4 py-2 font-bold text-navy-700">ביטול</button>
+                </div>
+              </div>
+            )}
+          </div>
           {allDone && (
             <button type="button" disabled={busy} onClick={finish} className="tap mt-2 w-full rounded-3xl bg-mint-400 py-4 text-2xl font-extrabold text-white shadow-lg">
               {busy ? 'רגע…' : '🎉 סיום המסע'}

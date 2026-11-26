@@ -4,7 +4,8 @@ import { getAssessmentTasks, AREAS } from '../data/assessmentData.js';
 import ItemPlayer from '../components/ItemPlayer.jsx';
 import ParentBar from '../components/ParentBar.jsx';
 import ParentGate from '../components/ParentGate.jsx';
-import ScriptBox from '../components/ScriptBox.jsx';
+import IntroCard from '../components/IntroCard.jsx';
+import { getIntro, introKeyForTask } from '../data/introData.js';
 import { LetterBoardTask, ParentOnlyTask, PaperTask, ObservationTask, QuestionnaireTask, ParentScript, NextButton } from '../components/AssessmentTasks.jsx';
 import { useHebrewTTS } from '../hooks/useHebrewTTS.js';
 import { successChime, sparkle } from '../utils/sfx.js';
@@ -17,6 +18,9 @@ export default function AssessmentRunner({ runId, startIndex, onExit }) {
   const [taskIndex, setTaskIndex] = useState(startIndex ?? run.cursor?.taskIndex ?? 0);
   const task = tasks[taskIndex];
   const result = run.taskResults[task?.id] || {};
+  const needsIntro = (t, r) => t.kind !== 'questionnaire' && !!getIntro(introKeyForTask(t), run.itemSetVersion)
+    && !(r && (r.done || r.items?.length || r.data || r.rating != null)) && !run.paperStationPhotos[t.id];
+  const [showIntro, setShowIntro] = useState(() => needsIntro(task, result) && !(run.cursor?.taskIndex === taskIndex && run.cursor.itemIndex > 0));
   const [itemIndex, setItemIndex] = useState(() => (!result.done && run.cursor?.taskIndex === taskIndex ? run.cursor.itemIndex || 0 : 0));
 
   const setCursor = (ti, ii) => patchRun(run.id, (r) => ({ ...r, cursor: { taskIndex: ti, itemIndex: ii } }));
@@ -26,6 +30,7 @@ export default function AssessmentRunner({ runId, startIndex, onExit }) {
     stop();
     if (ti >= tasks.length) { setCursor(0, 0); onExit(); return; }
     setTaskIndex(ti); setItemIndex(0); setCursor(ti, 0);
+    setShowIntro(needsIntro(tasks[ti], run.taskResults[tasks[ti].id]));
     window.scrollTo?.(0, 0);
   };
   const next = () => goTo(taskIndex + 1);
@@ -44,11 +49,13 @@ export default function AssessmentRunner({ runId, startIndex, onExit }) {
   };
 
   const area = AREAS[task.area];
-  const showBar = ['items', 'letterBoard', 'parentOnly', 'paper'].includes(task.kind);
+  const intro = showIntro && task.kind !== 'questionnaire' ? getIntro(introKeyForTask(task), run.itemSetVersion) : null;
+  const showBar = !intro && ['items', 'letterBoard', 'parentOnly', 'paper'].includes(task.kind);
   const canContinue = result.rating != null;
   const key = task.kind === 'questionnaire' ? (task.id === 'emotionalQ' ? 'emotional' : 'social') : null;
 
   const body = () => {
+    if (intro) return <IntroCard key={task.id} intro={intro} onStart={() => setShowIntro(false)} />;
     if (task.kind === 'items') {
       if (result.done) {
         return (
@@ -89,18 +96,21 @@ export default function AssessmentRunner({ runId, startIndex, onExit }) {
 
   return (
     <div className="child-zone fixed inset-0 z-40 flex flex-col bg-[#fff8e7]">
-      <header className="flex items-center gap-2 border-b border-sun-200 bg-sun-100 px-3 py-2 no-print">
-        <button type="button" onClick={() => { stop(); onExit(); }} className="tap rounded-xl bg-white px-3 py-2 text-sm font-bold text-navy-700 shadow">⏸ שמור וצא להפסקה</button>
-        <div className="min-w-0 flex-1 text-center">
+      <header className="border-b border-sun-200 bg-sun-100 px-3 py-2 no-print">
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={() => { stop(); onExit(); }} className="tap rounded-xl bg-white px-3 py-2 text-sm font-bold text-navy-700 shadow">🏠 חזרה להתחלה</button>
+          <button type="button" onClick={() => { stop(); onExit(); }} className="tap flex-1 rounded-xl bg-white px-2 py-2 text-xs font-bold text-navy-700 shadow">⏸ שמור וצא להפסקה</button>
+          <button type="button" onClick={() => { updateResult({ skipped: true, done: true }); next(); }} className="tap rounded-xl bg-white px-3 py-2 text-xs font-bold text-slate-500 shadow">דלגו</button>
+        </div>
+        <div className="mt-1 text-center">
           <div className="truncate text-sm font-bold text-navy-700">{area.icon} {task.title}</div>
           <div className="mt-1 h-2 overflow-hidden rounded-full bg-white"><div className="h-full rounded-full bg-sun-500" style={{ width: `${((taskIndex + (result.done ? 1 : 0)) / tasks.length) * 100}%` }} /></div>
         </div>
-        <button type="button" onClick={() => { updateResult({ skipped: true, done: true }); next(); }} className="tap rounded-xl bg-white px-3 py-2 text-xs font-bold text-slate-500 shadow">דלגו</button>
       </header>
       <main className="mx-auto w-full max-w-lg flex-1 overflow-y-auto px-4 py-4">
-        {task.kind !== 'items' && task.kind !== 'questionnaire' && <h1 className="mb-3 text-center text-2xl font-extrabold text-navy-800">{task.title}</h1>}
+        {!intro && task.kind !== 'items' && task.kind !== 'questionnaire' && <h1 className="mb-3 text-center text-2xl font-extrabold text-navy-800">{task.title}</h1>}
         {body()}
-        {task.kind === 'items' && !result.done && <div className="mt-4 flex justify-center gap-1">{task.items.map((_, i) => <span key={i} className={`h-2.5 w-2.5 rounded-full ${i <= itemIndex ? 'bg-sun-500' : 'bg-sun-200'}`} />)}</div>}
+        {!intro && task.kind === 'items' && !result.done && <div className="mt-4 flex justify-center gap-1">{task.items.map((_, i) => <span key={i} className={`h-2.5 w-2.5 rounded-full ${i <= itemIndex ? 'bg-sun-500' : 'bg-sun-200'}`} />)}</div>}
       </main>
       {showBar && <ParentBar result={result} onChange={updateResult} />}
     </div>

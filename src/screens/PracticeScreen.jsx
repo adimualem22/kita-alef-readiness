@@ -20,15 +20,16 @@ function Card({ a, onPlay, big }) {
   );
 }
 
-export default function PracticeScreen() {
+export default function PracticeScreen({ goHome }) {
   const { plan, logs, createStarterPlan, profile } = useApp();
   const [playing, setPlaying] = useState(null);
-  if (playing) return <ActivityPlayer activity={playing} onClose={() => setPlaying(null)} />;
+  if (playing) return <ActivityPlayer activity={playing} onClose={() => setPlaying(null)} onHome={goHome} />;
   const { picks, doneToday } = pickToday(plan, logs);
   const total = logs.length;
   const path = total % 10;
   return (
     <div className="child-zone mx-auto max-w-lg px-4 pb-6 pt-4">
+      <button type="button" onClick={goHome} className="tap mb-3 rounded-xl bg-white px-4 py-2 text-sm font-bold text-navy-700 shadow">🏠 חזרה להתחלה</button>
       <header className="mb-4 flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-extrabold text-navy-800">המשימות שלי</h1>
