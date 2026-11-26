@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext.jsx';
 import { getAssessmentTasks, AREAS, AREA_ORDER } from '../data/assessmentData.js';
+import FactoryResetModal from '../components/FactoryResetModal.jsx';
 import AssessmentRunner from './AssessmentRunner.jsx';
 import { useHebrewTTS } from '../hooks/useHebrewTTS.js';
 import { tapSound } from '../utils/sfx.js';
@@ -8,6 +9,7 @@ import { tapSound } from '../utils/sfx.js';
 export default function JourneyScreen({ goParent }) {
   const { runs, logs, startRun, finishRun, discardRun, profile } = useApp();
   const [confirmReset, setConfirmReset] = useState(false);
+  const [factory, setFactory] = useState(false);
   const { speak } = useHebrewTTS();
   const [running, setRunning] = useState(null); // { runId, index }
   const [finished, setFinished] = useState(false);
@@ -113,6 +115,10 @@ export default function JourneyScreen({ goParent }) {
           )}
         </>
       )}
+      <div className="mt-8 text-center">
+        <button type="button" onClick={() => setFactory(true)} className="rounded-lg px-3 py-2 text-xs text-slate-400 underline">🗑️ איפוס מלא והתחלה מחדש מאפס</button>
+      </div>
+      {factory && <FactoryResetModal onClose={() => setFactory(false)} />}
     </div>
   );
 }

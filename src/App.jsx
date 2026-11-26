@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useApp } from './context/AppContext.jsx';
 import ProfileSetup from './screens/ProfileSetup.jsx';
 import JourneyScreen from './screens/JourneyScreen.jsx';
@@ -14,6 +14,7 @@ const NAV = [
 export default function App() {
   const { loading, error, profile, saveProfile } = useApp();
   const [tab, setTab] = useState('journey');
+  useEffect(() => { if (!profile) setTab('journey'); }, [profile]);
   if (loading) return <div className="flex h-full items-center justify-center text-6xl floaty">🎒</div>;
   if (error) return <div className="p-8 text-center text-lg text-navy-800">{error}</div>;
   if (!profile) return <div className="h-full overflow-y-auto"><ProfileSetup onSave={saveProfile} /></div>;
