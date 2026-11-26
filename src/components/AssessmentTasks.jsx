@@ -1,0 +1,168 @@
+import React, { useState } from 'react';
+import { MOTOR_OBSERVATION, SCALE } from '../data/assessmentData.js';
+import { LETTERS, letterByCh, letterSpeech } from '../data/vocab.js';
+import PhotoCapture from './PhotoCapture.jsx';
+import ScriptBox from './ScriptBox.jsx';
+import ReadAgainButton from './ReadAgainButton.jsx';
+import { ShapesRef, CuttingRef, WordsRef } from './PaperRefs.jsx';
+import { useHebrewTTS } from '../hooks/useHebrewTTS.js';
+import { tapSound } from '../utils/sfx.js';
+
+export function ParentScript({ text }) {
+  if (!text) return null;
+  return (
+    <div className="mb-4 rounded-2xl border-2 border-navy-100 bg-white p-3 text-right no-print">
+      <div className="mb-1 text-sm font-bold text-navy-600">💬 מה להגיד לילד</div>
+      <p className="leading-relaxed text-navy-700">{text}</p>
+    </div>
+  );
+}
+
+const NEXT = 'bg-mint-400 text-white';
+export function NextButton({ onClick, disabled, children = 'המשיכו ➜' }) {
+  return (
+    <button type="button" onClick={onClick} disabled={disabled}
+      className={`tap mx-auto mt-5 block rounded-2xl px-10 py-3 text-xl font-bold shadow-md active:scale-95 disabled:opacity-40 ${NEXT}`}>{children}</button>
+  );
+}
+
+const STATE_STYLE = {
+  known: 'bg-mint-200 border-mint-400', partial: 'bg-sun-200 border-sun-400', unknown: 'bg-slate-200 border-slate-300', none: 'bg-white border-transparent',
+};
+const STATE_NEXT = { none: 'known', known: 'partial', partial: 'unknown', unknown: 'none' };
+
+export function LetterBoardTask({ task, result, onChange, onDone }) {
+  const letters = result?.data?.letters || {};
+  const cycle = (ch) => {
+    tapSound();
+    const next = STATE_NEXT[letters[ch] || 'none'];
+    const copy = { ...letters };
+    if (next === 'none') delete copy[ch]; else copy[ch] = next;
+    onChange({ data: { letters: copy } });
+  };
+  const marked = Object.keys(letters).length;
+  return (
+    <div>
+      <ScriptBox />
+      <div className="mb-4 flex justify-center"><ReadAgainButton text={task.speechText} /></div>
+      <ParentScript text={task.parentScript} />
+      <div className="grid grid-cols-4 gap-3">
+        {task.letters.map((ch) => (
+          <button key={ch} type="button" onClick={() => cycle(ch)} aria-label={`אות ${ch}`}
+            className={`tap flex h-20 items-center justify-center rounded-2xl border-4 text-5xl font-extrabold text-navy-800 shadow-md active:scale-95 ${STATE_STYLE[letters[ch] || 'none']}`}>{ch}</button>
+        ))}
+      </div>
+      <p className="mt-3 text-center text-xs text-navy-600">הקשה חוזרת על אות: ירוק (שם וצליל) ← צהוב (חלקי) ← אפור (עדיין לא) ← ניקוי</p>
+      <NextButton onClick={onDone} disabled={marked === 0}>סיימנו ➜</NextButton>
+    </div>
+  );
+}
+
+export function LetterExplorerRow({ ch }) {
+  const { speak } = useHebrewTTS();
+  const l = letterByCh(ch);
+  return <button type="button" onClick={() => speak(letterSpeech(l))} className="tap text-4xl font-bold">{l.ch}</button>;
+}
+export { LETTERS };
+
+export function ParentOnlyTask({ task, onDone, canContinue }) {
+  const { speak } = useHebrewTTS();
+  return (
+    <div className="flex flex-col items-center gap-4 text-center">
+      <ScriptBox />
+      <div className="floaty text-7xl">{task.icon}</div>
+      <ParentScript text={task.parentScript} />
+      {task.prompts.map((p, i) => (
+        <div key={i} className="w-full rounded-2xl bg-white p-4 shadow">
+          <p className="mb-3 text-lg font-bold text-navy-800">{p.text}</p>
+          <button type="button" onClick={() => { tapSound(); speak(p.speechText); }} className="tap rounded-full bg-sky-400 px-6 py-3 text-lg font-bold text-white">🔊 {task.prompts.length > 1 ? `הקרא הוראה ${i + 1}` : 'הקרא'}</button>
+        </div>
+      ))}
+      <NextButton onClick={onDone} disabled={!canContinue}>סיימנו ➜</NextButton>
+      {!canContinue && <p className="text-xs text-navy-600">סמנו בשורת ההורה למטה איך הלך, כדי להמשיך.</p>}
+    </div>
+  );
+}
+
+export function PaperTask({ task, photo, onPhoto, onDone, canContinue }) {
+  return (
+    <div className="flex flex-col gap-4">
+      <ScriptBox />
+      <div className="flex justify-center"><ReadAgainButton text={task.speechText} /></div>
+      <div className="rounded-2xl bg-sky-100 p-4 text-center">
+        <div className="mb-1 text-5xl">{task.icon}</div>
+        <p className="text-xl font-bold text-navy-800">{task.instruction}</p>
+        <p className="mt-1 text-sm text-navy-600">על דף נייר אמיתי, עם עיפרון (או מספריים) – לא על המסך 📄</p>
+      </div>
+      {task.refs === 'shapes' && <ShapesRef />}
+      {task.refs === 'cutting' && <CuttingRef />}
+      {task.words && <WordsRef words={task.words} />}
+      <ParentScript text={task.parentScript} />
+      <PhotoCapture photo={photo} onChange={onPhoto} label={task.optionalPhoto ? 'צילום (רשות)' : 'צלמו את הדף'} />
+      <NextButton onClick={onDone} disabled={!canContinue}>סיימנו ➜</NextButton>
+      {!canContinue && <p className="text-center text-xs text-navy-600">סמנו בשורת ההורה למטה איך הלך, כדי להמשיך.</p>}
+    </div>
+  );
+}
+
+function Chips({ options, value, onPick }) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {options.map((o) => (
+        <button key={o.label} type="button" onClick={() => onPick(o.v)}
+          className={`tap rounded-full px-4 py-2 font-bold ${value === o.v ? 'bg-mint-400 text-white' : 'bg-white text-navy-700 shadow'}`}>{o.label}</button>
+      ))}
+    </div>
+  );
+}
+
+export function ObservationTask({ task, result, onChange, onDone }) {
+  const ans = result?.data?.answers || {};
+  const set = (id, v) => onChange({ data: { answers: { ...ans, [id]: v } } });
+  const all = [...MOTOR_OBSERVATION.fine, ...MOTOR_OBSERVATION.gross];
+  const complete = all.every((f) => ans[f.id] != null);
+  return (
+    <div className="flex flex-col gap-4">
+      <ScriptBox />
+      <div className="flex justify-center"><ReadAgainButton text={task.speechText} /></div>
+      <ParentScript text={task.parentScript} />
+      {[['כתיבה ויד', MOTOR_OBSERVATION.fine], ['מוטוריקה גסה', MOTOR_OBSERVATION.gross]].map(([title, list]) => (
+        <section key={title} className="rounded-2xl bg-navy-50 p-3">
+          <h3 className="mb-2 font-extrabold text-navy-800">{title}</h3>
+          {list.map((f) => (
+            <div key={f.id} className="mb-3">
+              <div className="mb-1 text-sm font-bold text-navy-600">{f.label}</div>
+              <Chips options={f.options} value={ans[f.id]} onPick={(v) => set(f.id, v)} />
+            </div>
+          ))}
+        </section>
+      ))}
+      <NextButton onClick={onDone} disabled={!complete}>שמירה והמשך ➜</NextButton>
+      {!complete && <p className="text-center text-xs text-navy-600">נא למלא את כל השורות (אפשר לבחור את האפשרות הקרובה ביותר).</p>}
+    </div>
+  );
+}
+
+export function QuestionnaireTask({ task, answers, onChange, onDone }) {
+  const a = answers || {};
+  const complete = task.items.every((it) => a[it.id]);
+  return (
+    <div className="parent-theme -mx-4 flex flex-col gap-4 rounded-2xl p-4">
+      <ParentScript text={task.parentScript} />
+      {task.items.map((it) => (
+        <div key={it.id} className="rounded-2xl bg-white p-3 shadow-sm">
+          <p className="mb-2 font-medium text-navy-800">{it.text}</p>
+          <div className="grid grid-cols-2 gap-2">
+            {SCALE.map((s) => (
+              <button key={s.value} type="button" onClick={() => onChange({ ...a, [it.id]: s.value })}
+                className={`tap rounded-xl px-2 py-2 text-sm font-bold ${a[it.id] === s.value ? 'bg-navy-700 text-white' : 'bg-navy-50 text-navy-700'}`}>{s.label}</button>
+            ))}
+          </div>
+        </div>
+      ))}
+      <textarea value={a.note || ''} onChange={(e) => onChange({ ...a, note: e.target.value })} rows={3} placeholder="הערות (לא חובה)" className="w-full rounded-xl border border-navy-100 bg-white p-3" />
+      <NextButton onClick={onDone} disabled={!complete}>שמירה וסיום ✔</NextButton>
+      {!complete && <p className="text-center text-xs text-navy-600">יש לענות על כל השאלות כדי לשמור.</p>}
+    </div>
+  );
+}
