@@ -1,0 +1,37 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { --bg-child: #fff8e7; }
+html, body, #root { height: 100%; }
+body {
+  margin: 0; background: var(--bg-child); color: #1e293b;
+  font-family: 'Heebo', 'Assistant', system-ui, 'Segoe UI', Arial, sans-serif;
+  -webkit-text-size-adjust: 100%; overscroll-behavior-y: none;
+}
+button { font-family: inherit; }
+.parent-theme { background: #f1f5f9; }
+
+/* Child touch protections */
+.child-zone, .child-zone * {
+  touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.child-zone textarea, .child-zone input { -webkit-user-select: text; user-select: text; }
+.tap { min-height: 52px; min-width: 52px; }
+.safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), 0px); }
+
+@keyframes pop { 0% { transform: scale(0.85); opacity: 0; } 60% { transform: scale(1.06); } 100% { transform: scale(1); opacity: 1; } }
+.pop { animation: pop 0.35s ease-out both; }
+@keyframes glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.0); } 50% { box-shadow: 0 0 0 8px rgba(251, 191, 36, 0.55); } }
+.glow { animation: glow 1.2s ease-in-out infinite; }
+@keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.floaty { animation: floaty 2.2s ease-in-out infinite; }
+
+.print-only { display: none; }
+@media print {
+  body { background: #fff !important; }
+  .no-print { display: none !important; }
+  .print-only { display: block !important; }
+  .print-card { break-inside: avoid; box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+  .parent-theme { background: #fff !important; }
+}

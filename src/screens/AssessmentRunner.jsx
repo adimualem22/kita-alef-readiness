@@ -1,0 +1,108 @@
+import React, { useMemo, useState } from 'react';
+import { useApp } from '../context/AppContext.jsx';
+import { getAssessmentTasks, AREAS } from '../data/assessmentData.js';
+import ItemPlayer from '../components/ItemPlayer.jsx';
+import ParentBar from '../components/ParentBar.jsx';
+import ParentGate from '../components/ParentGate.jsx';
+import ScriptBox from '../components/ScriptBox.jsx';
+import { LetterBoardTask, ParentOnlyTask, PaperTask, ObservationTask, QuestionnaireTask, ParentScript, NextButton } from '../components/AssessmentTasks.jsx';
+import { useHebrewTTS } from '../hooks/useHebrewTTS.js';
+import { successChime, sparkle } from '../utils/sfx.js';
+
+export default function AssessmentRunner({ runId, startIndex, onExit }) {
+  const { runs, patchRun } = useApp();
+  const run = runs.find((r) => r.id === runId);
+  const tasks = useMemo(() => getAssessmentTasks(run.itemSetVersion), [run.itemSetVersion]);
+  const { stop } = useHebrewTTS();
+  const [taskIndex, setTaskIndex] = useState(startIndex ?? run.cursor?.taskIndex ?? 0);
+  const task = tasks[taskIndex];
+  const result = run.taskResults[task?.id] || {};
+  const [itemIndex, setItemIndex] = useState(() => (!result.done && run.cursor?.taskIndex === taskIndex ? run.cursor.itemIndex || 0 : 0));
+
+  const setCursor = (ti, ii) => patchRun(run.id, (r) => ({ ...r, cursor: { taskIndex: ti, itemIndex: ii } }));
+  const updateResult = (patch) => patchRun(run.id, (r) => ({ ...r, taskResults: { ...r.taskResults, [task.id]: { ...(r.taskResults[task.id] || {}), ...patch } } }));
+
+  const goTo = (ti) => {
+    stop();
+    if (ti >= tasks.length) { setCursor(0, 0); onExit(); return; }
+    setTaskIndex(ti); setItemIndex(0); setCursor(ti, 0);
+    window.scrollTo?.(0, 0);
+  };
+  const next = () => goTo(taskIndex + 1);
+  const complete = () => { successChime(); sparkle(); updateResult({ done: true }); };
+
+  const onItemDone = (res) => {
+    const items = [...(result.items || [])];
+    items[itemIndex] = { auto: res.auto, attempts: res.attempts };
+    const last = itemIndex >= task.items.length - 1;
+    patchRun(run.id, (r) => ({
+      ...r,
+      cursor: { taskIndex, itemIndex: last ? 0 : itemIndex + 1 },
+      taskResults: { ...r.taskResults, [task.id]: { ...(r.taskResults[task.id] || {}), items, done: last ? true : false } },
+    }));
+    if (last) { successChime(); sparkle(); } else setItemIndex(itemIndex + 1);
+  };
+
+  const area = AREAS[task.area];
+  const showBar = ['items', 'letterBoard', 'parentOnly', 'paper'].includes(task.kind);
+  const canContinue = result.rating != null;
+  const key = task.kind === 'questionnaire' ? (task.id === 'emotionalQ' ? 'emotional' : 'social') : null;
+
+  const body = () => {
+    if (task.kind === 'items') {
+      if (result.done) {
+        return (
+          <div className="flex flex-col items-center gap-4 py-8 text-center">
+            <div className="pop text-8xl">🌟</div>
+            <h2 className="text-3xl font-extrabold text-navy-800">כל הכבוד! סיימנו!</h2>
+            <p className="text-lg text-navy-600">התאמצת מאוד ואנחנו גאים בך 💛</p>
+            <NextButton onClick={next} />
+          </div>
+        );
+      }
+      const item = task.items[itemIndex];
+      return (
+        <>
+          <ParentScript text={itemIndex === 0 ? task.parentScript : null} />
+          <ItemPlayer key={item.id} item={item} mode="assessment" onDone={onItemDone} />
+        </>
+      );
+    }
+    if (task.kind === 'letterBoard') return <LetterBoardTask task={task} result={result} onChange={updateResult} onDone={() => { complete(); next(); }} />;
+    if (task.kind === 'parentOnly') return <ParentOnlyTask task={task} canContinue={canContinue} onDone={() => { complete(); next(); }} />;
+    if (task.kind === 'paper') {
+      return (
+        <PaperTask task={task} photo={run.paperStationPhotos[task.id]} canContinue={canContinue}
+          onPhoto={(p) => patchRun(run.id, (r) => { const ph = { ...r.paperStationPhotos }; if (p) ph[task.id] = p; else delete ph[task.id]; return { ...r, paperStationPhotos: ph }; })}
+          onDone={() => { complete(); next(); }} />
+      );
+    }
+    if (task.kind === 'observation') return <ObservationTask task={task} result={result} onChange={updateResult} onDone={() => { complete(); next(); }} />;
+    return (
+      <ParentGate title="שער הורים – שאלון">
+        <QuestionnaireTask task={task} answers={run.parentQuestionnaire[key]}
+          onChange={(a) => patchRun(run.id, (r) => ({ ...r, parentQuestionnaire: { ...r.parentQuestionnaire, [key]: a } }))}
+          onDone={() => { complete(); next(); }} />
+      </ParentGate>
+    );
+  };
+
+  return (
+    <div className="child-zone fixed inset-0 z-40 flex flex-col bg-[#fff8e7]">
+      <header className="flex items-center gap-2 border-b border-sun-200 bg-sun-100 px-3 py-2 no-print">
+        <button type="button" onClick={() => { stop(); onExit(); }} className="tap rounded-xl bg-white px-3 py-2 text-sm font-bold text-navy-700 shadow">⏸ שמור וצא להפסקה</button>
+        <div className="min-w-0 flex-1 text-center">
+          <div className="truncate text-sm font-bold text-navy-700">{area.icon} {task.title}</div>
+          <div className="mt-1 h-2 overflow-hidden rounded-full bg-white"><div className="h-full rounded-full bg-sun-500" style={{ width: `${((taskIndex + (result.done ? 1 : 0)) / tasks.length) * 100}%` }} /></div>
+        </div>
+        <button type="button" onClick={() => { updateResult({ skipped: true, done: true }); next(); }} className="tap rounded-xl bg-white px-3 py-2 text-xs font-bold text-slate-500 shadow">דלגו</button>
+      </header>
+      <main className="mx-auto w-full max-w-lg flex-1 overflow-y-auto px-4 py-4">
+        {task.kind !== 'items' && task.kind !== 'questionnaire' && <h1 className="mb-3 text-center text-2xl font-extrabold text-navy-800">{task.title}</h1>}
+        {body()}
+        {task.kind === 'items' && !result.done && <div className="mt-4 flex justify-center gap-1">{task.items.map((_, i) => <span key={i} className={`h-2.5 w-2.5 rounded-full ${i <= itemIndex ? 'bg-sun-500' : 'bg-sun-200'}`} />)}</div>}
+      </main>
+      {showBar && <ParentBar result={result} onChange={updateResult} />}
+    </div>
+  );
+}
