@@ -3,6 +3,7 @@ import { useApp } from '../context/AppContext.jsx';
 import { DOMAINS, DOMAIN_ORDER } from '../data/assessmentData.js';
 import { pickToday } from '../utils/planEngine.js';
 import ActivityPlayer from './ActivityPlayer.jsx';
+import SpeakStage from './SpeakStage.jsx';
 import { tapSound } from '../utils/sfx.js';
 
 function Card({ a, onPlay, big }) {
@@ -23,6 +24,8 @@ function Card({ a, onPlay, big }) {
 export default function PracticeScreen({ goHome }) {
   const { plan, logs, createStarterPlan, profile } = useApp();
   const [playing, setPlaying] = useState(null);
+  const [speaking, setSpeaking] = useState(false);
+  if (speaking) return <SpeakStage onClose={() => setSpeaking(false)} onHome={() => { setSpeaking(false); goHome(); }} />;
   if (playing) return <ActivityPlayer activity={playing} onClose={() => setPlaying(null)} onHome={goHome} />;
   const { picks, doneToday } = pickToday(plan, logs);
   const total = logs.length;
@@ -37,6 +40,16 @@ export default function PracticeScreen({ goHome }) {
         </div>
         <div className="rounded-2xl bg-sun-200 px-4 py-2 text-xl font-extrabold text-amber-800">⭐ {total}</div>
       </header>
+
+      <button type="button" onClick={() => { tapSound(); setSpeaking(true); }}
+        className="tap mb-4 flex w-full items-center gap-3 rounded-3xl border-4 border-mint-400 bg-white p-4 text-right shadow-md active:scale-[0.98]">
+        <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-mint-100 text-4xl">🎤</span>
+        <span className="flex-1">
+          <span className="block text-xl font-extrabold text-navy-800">מדברים בקול</span>
+          <span className="text-sm text-navy-600">אומרים את השם, סופרים עד 10, מספרים וצבעים · 4 דקות</span>
+        </span>
+        <span className="text-3xl text-mint-500">▶</span>
+      </button>
 
       <div className="mb-4 rounded-3xl bg-gradient-to-l from-sky-100 to-mint-100 p-3">
         <div className="mb-1 text-sm font-bold text-navy-700">שביל הכוכבים</div>
