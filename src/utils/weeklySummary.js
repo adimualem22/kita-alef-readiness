@@ -24,7 +24,7 @@ export function weeklySummaryText({ profile, logs, runs, plan, now = Date.now() 
   const mastered = (plan?.masteredSkills || []).length;
   const lines = [];
   lines.push(`🎒 סיכום שבועי – ${name}`);
-  lines.push(`${fmt(s.from)}–${fmt(s.to)}`);
+  lines.push(`מ־${fmt(s.from)} עד ${fmt(s.to)}`);
   lines.push('');
   lines.push(`⭐ ${s.count} משימות תרגול ב־${s.days} ימים${s.streak > 1 ? ` · 🔥 ${s.streak} ימים ברצף` : ''}`);
   const dom = DOMAIN_ORDER.filter((d) => s.byDomain[d]).map((d) => `${DOMAINS[d].short} ${s.byDomain[d]}`);
