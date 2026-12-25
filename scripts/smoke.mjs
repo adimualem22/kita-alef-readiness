@@ -7,10 +7,15 @@ const URL = process.env.APP_URL || 'http://localhost:4173/';
 mkdirSync('shots', { recursive: true });
 const errors = [];
 const browser = await chromium.launch();
-const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'he-IL', isMobile: true, hasTouch: true })).newPage();
+const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, locale: 'he-IL', isMobile: true, hasTouch: true })).newPage();
 page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
 page.on('console', (m) => { if (m.type() === 'error' && !/fonts\.g|ERR_|Failed to load resource/.test(m.text())) errors.push(`console: ${m.text()}`); });
-const shot = async (name) => { await page.waitForTimeout(700); await page.screenshot({ path: `shots/${name}.png` }); };
+const shot = async (name) => {
+  await page.waitForTimeout(700);
+  const buf = await page.screenshot({ path: `shots/${name}.jpg`, type: 'jpeg', quality: 55 });
+  // Also print the picture into the log, so it can be read where artifact downloads are blocked.
+  if (process.env.PRINT_SHOTS) console.log(`@@SHOT ${name} ${buf.toString('base64')}`);
+};
 const tapText = (t) => page.getByText(t, { exact: false }).first().click();
 
 await page.goto(URL); await shot('01-welcome');
@@ -37,7 +42,7 @@ await page.reload();
 await shot('05-journey-sticker-modal');
 const modal = await page.getByText('מדבקה חדשה!').count();
 if (!modal) errors.push('sticker modal did not appear');
-await tapText('לאלבום');
+await page.getByRole('dialog').getByRole('button', { name: /לאלבום/ }).click();
 await shot('06-album');
 await page.mouse.wheel(0, 900); await shot('07-album-scrolled');
 
