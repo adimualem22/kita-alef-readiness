@@ -1,6 +1,6 @@
 // Assessment content: Israeli MoE end-of-Gan-Hova (ages 5-6) expectations only.
 // Two alternate cognitive item sets (A / B) rotate between assessment runs.
-import { W } from './vocab.js';
+import { W, LETTER_GROUPS } from './vocab.js';
 import {
   wordQ, rhymeQ, countQ, digitQ, qtyQ, compareQ, neighborQ, plusQ, takeQ, shapeQ, sceneQ, patternQ, oddQ,
   clapQ, seqQ, letterQ, listenItem,
@@ -291,10 +291,18 @@ export const SOCIAL_ITEMS = [
 
 const questionnaire = (id, domain, title, icon, items, script) => ({ id, kind: 'questionnaire', domain, area: domain, skill: null, title, icon, items, parentScript: script });
 
+// Letters come first: the child meets all of them, then the letter tasks, and only then sounds and syllables.
+const learnLetters = LETTER_GROUPS.map((letters, i) => ({
+  id: `learn${i + 1}`, kind: 'learn', domain: 'cognitive', area: 'literacy', skill: null, letters,
+  title: `מכירים אותיות ${letters[0]}–${letters[letters.length - 1]}`, icon: letters[0],
+}));
+const LITERACY_ORDER = ['letters', 'pairs', 'alpha', 'syl', 'rhy', 'open', 'close', 'story', 'storyseq', 'instr'];
+const orderedLiteracy = (v) => [...learnLetters, ...LITERACY_ORDER.map((id) => literacy[v].find((t) => t.id === id))];
+
 export function getAssessmentTasks(version = 'A') {
   const v = version === 'B' ? 'B' : 'A';
   return [
-    ...literacy[v], ...math[v], ...motor(v),
+    ...orderedLiteracy(v), ...math[v], ...motor(v),
     questionnaire('emotionalQ', 'emotional', 'שאלון רגשי להורים', '💛', EMOTIONAL_ITEMS, 'מלאו לפי ההתנהגות הרגילה בבית ובגן בחודש האחרון.'),
     questionnaire('socialQ', 'social', 'שאלון חברתי להורים', '🤝', SOCIAL_ITEMS, 'מלאו לפי ההתנהגות הרגילה בגן ועם חברים בחודש האחרון. מומלץ להתייעץ עם הגננת.'),
   ];

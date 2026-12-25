@@ -14,15 +14,19 @@ export function buildPlan(report, run) {
   };
 }
 
+// Sound games wait while letter names are still being practised.
+const AFTER_LETTERS = ['syllables', 'rhyme', 'openingSound', 'closingSound'];
+
 export function pickToday(plan, logs, now = Date.now(), n = 2) {
   if (!plan) return { picks: [], doneToday: 0 };
   const today = new Date(now).toDateString();
   const doneToday = logs.filter((l) => dayKey(l.completedAt) === today).length;
+  const learningLetters = plan.activities.some((a) => a.status === 'active' && a.skill === 'letterNames');
   const scored = plan.activities.filter((a) => a.status === 'active').map((a) => {
     const d = daysSince(a.lastDoneAt, now);
     const stale = d == null ? 56 : Math.min(d, 7) * 8;
     const doneNow = dayKey(a.lastDoneAt) === today ? -200 : 0;
-    return { a, s: a.priority + stale + doneNow };
+    return { a, s: a.priority + stale + doneNow - (learningLetters && AFTER_LETTERS.includes(a.skill) ? 100 : 0) };
   }).sort((x, y) => y.s - x.s);
   const picks = [];
   const doneDomains = new Set(logs.filter((l) => dayKey(l.completedAt) === today).map((l) => l.domain));

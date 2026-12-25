@@ -52,5 +52,8 @@ export const LETTERS = [
   { ch: 'ת', name: 'תָּו', anchor: W.apple },
 ];
 
+// Small groups for teaching, in alphabet order.
+export const LETTER_GROUPS = [['א', 'ב', 'ג', 'ד'], ['ה', 'ו', 'ז', 'ח'], ['ט', 'י', 'כ', 'ל'], ['מ', 'נ', 'ס', 'ע'], ['פ', 'צ', 'ק'], ['ר', 'ש', 'ת']];
+
 export const letterByCh = (ch) => LETTERS.find((l) => l.ch === ch);
 export const letterSpeech = (l) => `הָאוֹת ${l.name}, כְּמוֹ ${l.anchor.n}`;

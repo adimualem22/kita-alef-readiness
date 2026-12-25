@@ -6,7 +6,7 @@ import { LIBRARY } from '../data/activityLibrary.js';
 const ratingLabel = (id) => RATINGS.find((r) => r.id === id)?.label || 'לא דורג';
 
 export function compactRun(run) {
-  const tasks = getAssessmentTasks(run.itemSetVersion);
+  const tasks = getAssessmentTasks(run.itemSetVersion).filter((t) => t.kind !== 'learn'); // lessons are not results
   const scores = run.scores || computeScores(run);
   const q = run.parentQuestionnaire || {};
   const lines = tasks.map((t) => {
