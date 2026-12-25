@@ -5,8 +5,11 @@ import FactoryResetModal from '../components/FactoryResetModal.jsx';
 import AssessmentRunner from './AssessmentRunner.jsx';
 import { useHebrewTTS } from '../hooks/useHebrewTTS.js';
 import { tapSound } from '../utils/sfx.js';
+import Logo from '../components/Logo.jsx';
+import StickerCelebration from '../components/StickerCelebration.jsx';
+import { totalStars, streakDays } from '../utils/rewards.js';
 
-export default function JourneyScreen({ goParent }) {
+export default function JourneyScreen({ goParent, goAlbum }) {
   const { runs, logs, startRun, finishRun, discardRun, profile } = useApp();
   const [confirmReset, setConfirmReset] = useState(false);
   const [factory, setFactory] = useState(false);
@@ -18,7 +21,8 @@ export default function JourneyScreen({ goParent }) {
   const lastDone = [...runs].reverse().find((r) => r.status === 'completed');
   const tasks = active ? getAssessmentTasks(active.itemSetVersion) : [];
   const doneCount = tasks.filter((t) => active?.taskResults[t.id]?.done).length;
-  const stars = runs.reduce((n, r) => n + Object.values(r.taskResults || {}).filter((x) => x.done && !x.skipped).length, 0) + logs.length;
+  const stars = totalStars(runs, logs);
+  const streak = streakDays(logs);
   const allDone = active && doneCount === tasks.length;
 
   if (running) return <AssessmentRunner runId={running.runId} startIndex={running.index} onExit={() => setRunning(null)} />;
@@ -52,16 +56,18 @@ export default function JourneyScreen({ goParent }) {
 
   return (
     <div className="child-zone mx-auto max-w-lg px-4 pb-6 pt-4">
-      <header className="mb-4 flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-extrabold text-navy-800">המסע לכיתה א׳</h1>
-          <p className="text-navy-600">שלום {profile?.firstName}! 👋</p>
+      <StickerCelebration goAlbum={goAlbum} />
+      <header className="mb-4 flex items-center gap-3">
+        <Logo size={56} className="shrink-0 drop-shadow" />
+        <div className="flex-1">
+          <h1 className="text-3xl font-extrabold leading-tight text-navy-800">המסע לכיתה א׳</h1>
+          <p className="text-navy-600">שלום {profile?.firstName}! 👋{streak > 1 ? ` 🔥 ${streak} ימים ברצף` : ''}</p>
         </div>
-        <div className="rounded-2xl bg-sun-200 px-4 py-2 text-xl font-extrabold text-amber-800" aria-label="כוכבים">⭐ {stars}</div>
+        <button type="button" onClick={goAlbum} className="rounded-2xl bg-sun-200 px-4 py-2 text-xl font-extrabold text-amber-800" aria-label={`${stars} כוכבים, לאלבום המדבקות`}>⭐ {stars}</button>
       </header>
 
       {!active && (
-        <div className="rounded-3xl bg-gradient-to-b from-sky-200 to-sky-100 p-6 text-center shadow">
+        <div className="rounded-[2rem] bg-gradient-to-b from-sky-200 via-sky-100 to-white p-6 text-center shadow">
           <div className="floaty mb-2 text-8xl">🗺️</div>
           <h2 className="mb-2 text-2xl font-extrabold text-navy-800">{lastDone ? 'מסע חדש מחכה לנו!' : 'מוכנים להתחיל?'}</h2>
           <p className="mb-4 text-navy-600">{lastDone ? `זהו מסע מספר ${runs.length + 1} – עם משימות וסיפורים חדשים.` : 'נשחק, נקשיב, נצייר ונספור. אפשר להפסיק להפסקה בכל רגע.'}</p>

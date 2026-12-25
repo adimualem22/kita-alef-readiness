@@ -5,6 +5,8 @@ import { pickToday } from '../utils/planEngine.js';
 import ActivityPlayer from './ActivityPlayer.jsx';
 import SpeakStage from './SpeakStage.jsx';
 import { tapSound } from '../utils/sfx.js';
+import StickerCelebration from '../components/StickerCelebration.jsx';
+import { totalStars, streakDays, stickersUnlocked, STARS_PER_STICKER, STICKERS } from '../utils/rewards.js';
 
 function Card({ a, onPlay, big }) {
   const d = DOMAINS[a.domain];
@@ -21,8 +23,8 @@ function Card({ a, onPlay, big }) {
   );
 }
 
-export default function PracticeScreen({ goHome }) {
-  const { plan, logs, createStarterPlan, profile } = useApp();
+export default function PracticeScreen({ goHome, goAlbum }) {
+  const { plan, logs, runs, createStarterPlan, profile } = useApp();
   const [playing, setPlaying] = useState(null);
   const [speaking, setSpeaking] = useState(false);
   if (speaking) return <SpeakStage onClose={() => setSpeaking(false)} onHome={() => { setSpeaking(false); goHome(); }} />;
@@ -30,16 +32,30 @@ export default function PracticeScreen({ goHome }) {
   const { picks, doneToday } = pickToday(plan, logs);
   const total = logs.length;
   const path = total % 10;
+  const stars = totalStars(runs, logs);
+  const streak = streakDays(logs);
+  const toNext = stickersUnlocked(stars) >= STICKERS.length ? 0 : STARS_PER_STICKER - (stars % STARS_PER_STICKER);
   return (
     <div className="child-zone mx-auto max-w-lg px-4 pb-6 pt-4">
+      <StickerCelebration goAlbum={goAlbum} />
       <button type="button" onClick={goHome} className="tap mb-3 rounded-xl bg-white px-4 py-2 text-sm font-bold text-navy-700 shadow">🏠 חזרה להתחלה</button>
-      <header className="mb-4 flex items-center justify-between">
+      <header className="mb-3 flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-extrabold text-navy-800">המשימות שלי</h1>
           <p className="text-navy-600">{profile?.firstName}, מה נשחק היום?</p>
         </div>
-        <div className="rounded-2xl bg-sun-200 px-4 py-2 text-xl font-extrabold text-amber-800">⭐ {total}</div>
+        <button type="button" onClick={goAlbum} className="rounded-2xl bg-sun-200 px-4 py-2 text-xl font-extrabold text-amber-800" aria-label={`${stars} כוכבים, לאלבום המדבקות`}>⭐ {stars}</button>
       </header>
+      <div className="mb-4 grid grid-cols-2 gap-2">
+        <div className="rounded-2xl bg-white p-3 text-center shadow">
+          <div className="text-2xl">{streak > 0 ? '🔥' : '🌱'}</div>
+          <div className="text-sm font-bold text-navy-700">{streak > 1 ? `${streak} ימים ברצף!` : streak === 1 ? 'יום ראשון ברצף' : 'מתחילים רצף היום'}</div>
+        </div>
+        <button type="button" onClick={goAlbum} className="rounded-2xl bg-white p-3 text-center shadow">
+          <div className="text-2xl">🎁</div>
+          <div className="text-sm font-bold text-navy-700">{toNext ? `עוד ${toNext} ⭐ למדבקה` : 'האלבום מלא!'}</div>
+        </button>
+      </div>
 
       <button type="button" onClick={() => { tapSound(); setSpeaking(true); }}
         className="tap mb-4 flex w-full items-center gap-3 rounded-3xl border-4 border-mint-400 bg-white p-4 text-right shadow-md active:scale-[0.98]">

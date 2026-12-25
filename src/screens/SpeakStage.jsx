@@ -340,7 +340,7 @@ export default function SpeakStage({ onClose, onHome }) {
   const exit = (fn) => { stop(); fn(); };
 
   return (
-    <div className="child-zone fixed inset-0 z-40 flex flex-col bg-[#fff8e7]">
+    <div className="child-zone fixed inset-0 z-40 flex flex-col bg-[#fff6ee]">
       <header className="border-b border-sun-200 bg-sun-100 px-3 py-2">
         <div className="flex items-center gap-2">
           <button type="button" onClick={() => exit(onHome)} className="tap rounded-xl bg-white px-3 py-2 text-sm font-bold text-navy-700 shadow">🏠 חזרה להתחלה</button>

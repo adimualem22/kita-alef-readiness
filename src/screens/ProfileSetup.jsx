@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Logo from '../components/Logo.jsx';
 
 export const MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
 
@@ -34,7 +35,7 @@ export default function ProfileSetup({ onSave }) {
         <button type="button" onClick={() => setStep('welcome')} className="tap self-start rounded-xl bg-white px-4 py-2 text-sm font-bold text-navy-700 shadow">🏠 חזרה להתחלה</button>
       )}
       <div className="text-center">
-        <div className="floaty text-7xl">🎒</div>
+        <Logo size={120} className="floaty mx-auto drop-shadow-lg" />
         <h1 className="mt-2 text-3xl font-extrabold text-navy-800">הדרך לכיתה א׳</h1>
         <p className="mt-2 text-navy-600">כלי ביתי להערכה, מעקב ותרגול מוכנות ובשלות לכיתה א׳ – לפי ציפיות משרד החינוך לסוף גן חובה. הנתונים נשמרים במכשיר בלבד.</p>
       </div>
