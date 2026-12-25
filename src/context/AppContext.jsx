@@ -121,7 +121,7 @@ export function AppProvider({ children }) {
 
   const resetAll = useCallback(async () => {
     await db.clearAll();
-    setPrefs({ lastBackupAt: '' });
+    setPrefs({ lastBackupAt: '', letters: {} });
     runsRef.current = []; planRef.current = null; logsRef.current = [];
     setState({ loading: false, error: null, profile: null, runs: [], plan: null, logs: [] });
     setUnlockedUntil(0);

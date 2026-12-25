@@ -4,6 +4,7 @@ import { useApp } from '../context/AppContext.jsx';
 import { getAssessmentTasks, AREAS } from '../data/assessmentData.js';
 import ItemPlayer from '../components/ItemPlayer.jsx';
 import LetterLesson from '../components/LetterLesson.jsx';
+import WriteLesson from '../components/WriteLesson.jsx';
 import ParentBar from '../components/ParentBar.jsx';
 import ParentGate from '../components/ParentGate.jsx';
 import PathStrip from '../components/PathStrip.jsx';
@@ -27,7 +28,9 @@ export default function AssessmentRunner({ runId, startIndex, onExit }) {
   const result = run.taskResults[task?.id] || {};
   // Matched by task id, so changing the order of the stops never resumes the wrong task mid-way.
   const resumeAt = (t) => (run.cursor?.taskId === t.id ? run.cursor.itemIndex || 0 : 0);
-  const [lessonStep, setLessonStep] = useState(0);
+  const lesson = ['learn', 'write'].includes(task.kind);
+  const [startStep] = useState(() => (result.done ? 0 : result.data?.step || 0));
+  const [lessonStep, setLessonStep] = useState(startStep);
   const needsIntro = (t, r) => t.kind !== 'questionnaire' && !!getIntro(introKeyForTask(t), run.itemSetVersion)
     && !(r && (r.done || r.items?.length || r.data || r.rating != null)) && !run.paperStationPhotos[t.id];
   const [showIntro, setShowIntro] = useState(() => needsIntro(task, result) && !resumeAt(task));
@@ -35,7 +38,7 @@ export default function AssessmentRunner({ runId, startIndex, onExit }) {
   const needsLand = (ti) => {
     const t = tasks[ti]; const prev = tasks[ti - 1];
     const r = run.taskResults[t.id];
-    return ['literacy', 'math', 'motor'].includes(t.area) && (!prev || prev.area !== t.area) && !(r && (r.done || r.items?.length))
+    return ['literacy', 'math', 'motor'].includes(t.area) && (!prev || prev.area !== t.area) && !(r && (r.done || r.items?.length || r.data))
       && !resumeAt(t);
   };
   const [showLand, setShowLand] = useState(() => needsLand(taskIndex));
@@ -93,7 +96,11 @@ export default function AssessmentRunner({ runId, startIndex, onExit }) {
         </>
       );
     }
-    if (task.kind === 'learn') return <LetterLesson letters={task.letters} onStep={setLessonStep} onDone={() => { complete(); next(); }} />;
+    if (lesson) {
+      const Lesson = task.kind === 'learn' ? LetterLesson : WriteLesson;
+      return <Lesson letters={task.letters} start={startStep} onDone={() => { complete(); next(); }}
+        onStep={(step) => { setLessonStep(step); updateResult({ data: { step } }); }} />;
+    }
     if (task.kind === 'letterBoard') return <LetterBoardTask task={task} result={result} onChange={updateResult} onDone={() => { complete(); next(); }} />;
     if (task.kind === 'parentOnly') return <ParentOnlyTask task={task} canContinue={canContinue} onDone={() => { complete(); next(); }} />;
     if (task.kind === 'paper') {
@@ -127,11 +134,11 @@ export default function AssessmentRunner({ runId, startIndex, onExit }) {
         </div>
       </header>
       <main ref={mainRef} className="mx-auto w-full max-w-lg flex-1 overflow-y-auto px-4 py-4">
-        {!landCard && task.kind === 'learn' ? <PathStrip step={lessonStep} total={task.letters.length * 2} area={task.area} /> : !landCard && !intro && task.kind === 'items' ? <PathStrip step={result.done ? task.items.length : itemIndex} total={task.items.length} area={task.area} /> : !landCard && <div className="mb-2 flex items-end justify-between">
+        {!landCard && lesson ? <PathStrip step={lessonStep} total={task.letters.length * (task.kind === 'learn' ? 2 : 3)} area={task.area} /> : !landCard && !intro && task.kind === 'items' ? <PathStrip step={result.done ? task.items.length : itemIndex} total={task.items.length} area={task.area} /> : !landCard && <div className="mb-2 flex items-end justify-between">
           <Companion size={56} />
           <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-navy-600 shadow">{LANDS[task.area]?.icon} {LANDS[task.area]?.name}</span>
         </div>}
-        {!intro && !landCard && !['items', 'questionnaire', 'learn'].includes(task.kind) && <h1 className="mb-3 text-center text-2xl font-extrabold text-navy-800">{task.title}</h1>}
+        {!intro && !landCard && !['items', 'questionnaire', 'learn', 'write'].includes(task.kind) && <h1 className="mb-3 text-center text-2xl font-extrabold text-navy-800">{task.title}</h1>}
         {body()}
       </main>
       {showBar && <ParentBar result={result} onChange={updateResult} />}

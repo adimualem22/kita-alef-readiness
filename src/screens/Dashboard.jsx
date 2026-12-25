@@ -2,6 +2,7 @@ import React from 'react';
 import { useApp } from '../context/AppContext.jsx';
 import { DOMAINS, DOMAIN_ORDER } from '../data/assessmentData.js';
 import ProgressChart from '../components/ProgressChart.jsx';
+import LetterProgress from '../components/LetterProgress.jsx';
 import Portfolio from '../components/Portfolio.jsx';
 import VoiceClips from '../components/VoiceClips.jsx';
 import InstallBanner from '../components/InstallBanner.jsx';
@@ -45,6 +46,7 @@ export default function Dashboard({ goJourney, goSettings }) {
           <div className="text-xs text-navy-600">תאריך גיבוי אחרון: {prefs.lastBackupAt ? new Date(prefs.lastBackupAt).toLocaleDateString('he-IL') : 'עדיין לא בוצע'}</div>
         </div>
       )}
+      <LetterProgress />
       <section className={`${card} bg-gradient-to-l from-sun-100 to-white`}>
         <h2 className="mb-1 text-xl font-extrabold text-navy-800">🗓️ השבוע של {profile?.firstName}</h2>
         <div className="mb-3 grid grid-cols-3 gap-2 text-center">

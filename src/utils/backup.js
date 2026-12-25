@@ -51,5 +51,6 @@ export async function restoreBackup(backup) {
   if (typeof p.autoRead === 'boolean') patch.autoRead = p.autoRead;
   if (typeof p.sfx === 'boolean') patch.sfx = p.sfx;
   if (typeof p.voiceURI === 'string') patch.voiceURI = p.voiceURI;
+  patch.letters = p.letters && typeof p.letters === 'object' ? p.letters : {}; // belongs to the restored child
   setPrefs({ ...patch, lastBackupAt: backup.exportedAt });
 }

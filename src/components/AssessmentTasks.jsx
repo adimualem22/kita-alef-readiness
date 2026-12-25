@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { MOTOR_OBSERVATION, SCALE } from '../data/assessmentData.js';
 import { LETTERS, letterByCh, letterSpeech } from '../data/vocab.js';
+import SayLetter from './SayLetter.jsx';
+import { recognitionSupported } from '../utils/speechRecognizer.js';
 import PhotoCapture from './PhotoCapture.jsx';
 import ScriptBox from './ScriptBox.jsx';
 import ReadAgainButton from './ReadAgainButton.jsx';
@@ -31,8 +33,32 @@ const STATE_STYLE = {
 };
 const STATE_NEXT = { none: 'known', known: 'partial', partial: 'unknown', unknown: 'none' };
 
+// Solo version of the letter board: the app asks, listens and marks. A parent can still mark by hand,
+// and can reopen the stop later to correct a letter the phone misheard.
+function LetterBoardVoice({ task, letters, onChange, onDone, onManual }) {
+  const [i, setI] = useState(() => Math.max(0, task.letters.findIndex((c) => !letters[c])));
+  const ch = task.letters[i];
+  const heard = (r) => {
+    if (r.blocked) { onManual(); return; }
+    const mark = r.ok ? (r.tries === 1 ? 'known' : 'partial') : r.heard ? 'unknown' : null; // silence marks nothing
+    if (mark) onChange({ data: { letters: { ...letters, [ch]: mark } } });
+    if (i + 1 < task.letters.length) setI(i + 1); else onDone();
+  };
+  return (
+    <div className="flex flex-col items-center gap-4 text-center">
+      <ScriptBox />
+      <h2 className="text-2xl font-extrabold text-navy-800">איזו אות זאת?</h2>
+      <div key={ch} className="pop flex h-52 w-52 items-center justify-center rounded-[2.5rem] border-8 border-sun-400 bg-white text-[9rem] font-extrabold leading-none text-navy-800 shadow-lg">{ch}</div>
+      <SayLetter key={`say-${ch}`} ch={ch} teach={false} maxTries={2} intro={i ? 'וְאֵיזוֹ אוֹת זֹאת?' : 'אֵיזוֹ אוֹת זֹאת? אִמְרוּ בְּקוֹל!'} onResult={heard} />
+      <div className="text-sm font-bold text-navy-600">{i + 1} מתוך {task.letters.length}</div>
+      <button type="button" onClick={onManual} className="text-sm text-slate-500 underline">הורה: לסמן ידנית במקום</button>
+    </div>
+  );
+}
+
 export function LetterBoardTask({ task, result, onChange, onDone }) {
   const letters = result?.data?.letters || {};
+  const [voice, setVoice] = useState(() => recognitionSupported() && !result?.done && task.letters.some((c) => !letters[c]));
   const cycle = (ch) => {
     tapSound();
     const next = STATE_NEXT[letters[ch] || 'none'];
@@ -41,6 +67,7 @@ export function LetterBoardTask({ task, result, onChange, onDone }) {
     onChange({ data: { letters: copy } });
   };
   const marked = Object.keys(letters).length;
+  if (voice) return <LetterBoardVoice task={task} letters={letters} onChange={onChange} onDone={onDone} onManual={() => setVoice(false)} />;
   return (
     <div>
       <ScriptBox />

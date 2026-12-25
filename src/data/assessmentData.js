@@ -291,11 +291,15 @@ export const SOCIAL_ITEMS = [
 
 const questionnaire = (id, domain, title, icon, items, script) => ({ id, kind: 'questionnaire', domain, area: domain, skill: null, title, icon, items, parentScript: script });
 
-// Letters come first: the child meets all of them, then the letter tasks, and only then sounds and syllables.
-const learnLetters = LETTER_GROUPS.map((letters, i) => ({
-  id: `learn${i + 1}`, kind: 'learn', domain: 'cognitive', area: 'literacy', skill: null, letters,
-  title: `מכירים אותיות ${letters[0]}–${letters[letters.length - 1]}`, icon: letters[0],
-}));
+// Letters come first: the child meets, says and writes all of them, then the letter tasks, and only then sounds and syllables.
+const learnLetters = LETTER_GROUPS.flatMap((letters, i) => {
+  const base = { domain: 'cognitive', area: 'literacy', skill: null, letters };
+  const range = `${letters[0]}–${letters[letters.length - 1]}`;
+  return [
+    { ...base, id: `learn${i + 1}`, kind: 'learn', title: `מכירים אותיות ${range}`, icon: letters[0] },
+    { ...base, id: `write${i + 1}`, kind: 'write', title: `כותבים אותיות ${range}`, icon: '✏️' },
+  ];
+});
 const LITERACY_ORDER = ['letters', 'pairs', 'alpha', 'syl', 'rhy', 'open', 'close', 'story', 'storyseq', 'instr'];
 const orderedLiteracy = (v) => [...learnLetters, ...LITERACY_ORDER.map((id) => literacy[v].find((t) => t.id === id))];
 
