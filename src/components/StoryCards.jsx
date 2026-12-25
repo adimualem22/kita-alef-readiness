@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import Hero from './Hero.jsx';
 import { useApp } from '../context/AppContext.jsx';
 import { useHebrewTTS } from '../hooks/useHebrewTTS.js';
 import { getCharacter, LANDS, LAND_STORY, STORY, STORY_TAIL, fillN, fillT } from '../data/characters.js';
@@ -22,7 +23,7 @@ export function StoryChapter() {
   return (
     <section className="mb-4 rounded-3xl bg-gradient-to-l from-amber-100 to-sun-100 p-4 shadow">
       <div className="mb-1 flex items-center gap-2">
-        <span className="text-4xl">{ch.emoji}</span>
+        <Hero id={ch.id} accessory={profile?.accessory} size={52} />
         <div>
           <div className="text-xs font-bold text-amber-700">פרק {idx + 1} · הסיפור של היום</div>
           <h2 className="text-xl font-extrabold text-navy-800">{chap.tt}</h2>
@@ -46,7 +47,7 @@ export function LandCard({ area, onGo }) {
     <div className={`pop flex flex-col items-center gap-3 rounded-3xl bg-gradient-to-b ${land.bg} p-6 text-center shadow-lg`}>
       <div className="floaty text-8xl">{land.icon}</div>
       <h2 className="text-3xl font-extrabold text-navy-800">הגענו אל {land.name}!</h2>
-      <div className="text-6xl animal-run">{ch.emoji}</div>
+      <Hero id={ch.id} accessory={profile?.accessory} size={110} walking />
       <p className="text-lg leading-relaxed text-navy-700">{fillT(LAND_STORY[area].t, ch)}</p>
       <button type="button" onClick={() => { tapSound(); speak(speech); }} className="tap rounded-full bg-white px-5 py-2 font-bold text-sky-700 shadow">🔊 שומעים שוב</button>
       <button type="button" onClick={onGo} className="tap w-full rounded-3xl bg-mint-500 py-4 text-2xl font-extrabold text-white shadow-lg active:scale-95">קדימה, רצים! 🏃</button>

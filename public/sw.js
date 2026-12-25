@@ -1,7 +1,7 @@
 // Service worker: network-first for HTML navigations, cache-first for same-origin static assets.
 // Cross-origin requests (Gemini API, Google Fonts) are never intercepted.
-const CACHE = 'kita-alef-v1';
-const CORE = ['./', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
+const CACHE = 'kita-alef-v2';
+const CORE = ['./', './manifest.webmanifest', './logo.svg', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));

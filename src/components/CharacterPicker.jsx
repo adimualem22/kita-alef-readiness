@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CHARACTERS, getCharacter } from '../data/characters.js';
 import { useHebrewTTS } from '../hooks/useHebrewTTS.js';
+import Hero from './Hero.jsx';
 import ScriptBox from './ScriptBox.jsx';
 import { tapSound, successChime } from '../utils/sfx.js';
 
@@ -17,7 +18,7 @@ export default function CharacterPicker({ current, onChoose, onCancel }) {
         {CHARACTERS.map((c) => (
           <button key={c.id} type="button" onClick={() => { tapSound(); setSel(c.id); speak(c.nameN); }}
             className={`tap flex flex-col items-center rounded-3xl border-4 bg-white p-3 shadow-md active:scale-95 ${sel === c.id ? 'border-sun-400 bg-sun-100 pop' : 'border-transparent'}`}>
-            <span className={`text-6xl leading-none ${sel === c.id ? 'animal-cheer' : ''}`}>{c.emoji}</span>
+            <Hero id={c.id} size={92} mood={sel === c.id ? 'cheer' : 'idle'} />
             <span className="mt-1 text-lg font-extrabold text-navy-800">{c.name}</span>
           </button>
         ))}

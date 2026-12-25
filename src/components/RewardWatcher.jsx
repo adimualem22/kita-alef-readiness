@@ -1,6 +1,7 @@
 import React from 'react';
 import { useApp } from '../context/AppContext.jsx';
-import { useHebrewTTS } from '../hooks/useHebrewTTS.js';
+import { useHebrewTTS, usePrefs } from '../hooks/useHebrewTTS.js';
+import { stickersUnlocked } from '../utils/rewards.js';
 import { unlockedRewards } from '../data/characters.js';
 import { successChime, sparkle } from '../utils/sfx.js';
 
@@ -11,7 +12,10 @@ export default function RewardWatcher() {
   const list = unlockedRewards(stars);
   const seen = profile?.rewardsSeen ?? 0;
   const [spoken, setSpoken] = React.useState(false);
-  const fresh = list.length > seen ? list[list.length - 1] : null;
+  const prefs = usePrefs();
+  // The sticker album celebrates first; this one waits for its turn.
+  const stickerWaiting = prefs.stickersSeen < 0 || stickersUnlocked(stars) > prefs.stickersSeen;
+  const fresh = profile?.character && !stickerWaiting && list.length > seen ? list[list.length - 1] : null;
   React.useEffect(() => {
     if (fresh && !spoken) { setSpoken(true); successChime(); setTimeout(sparkle, 300); setTimeout(() => speak(`פְּרָס חָדָשׁ! ${fresh.nameN}`), 500); }
   }, [fresh, spoken]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -23,7 +27,7 @@ export default function RewardWatcher() {
         <div className="text-sm font-bold text-amber-700">🎁 פרס חדש!</div>
         <div className="floaty my-2 text-8xl">{fresh.emoji}</div>
         <h2 className="mb-1 text-2xl font-extrabold text-navy-800">{fresh.name}</h2>
-        <p className="mb-4 text-navy-600">{fresh.kind === 'acc' ? 'אפשר ללבוש אותו ל' : 'הוא מקשט את הבית של '}חבר שלנו למסע</p>
+        <p className="mb-4 text-navy-600">{fresh.kind === 'acc' ? 'החבר שלנו למסע כבר לובש את זה!' : 'קישוט חדש לבית של החבר שלנו'}</p>
         <button type="button" onClick={take} className="tap w-full rounded-3xl bg-mint-500 py-3 text-2xl font-extrabold text-white shadow-lg active:scale-95">וואו, תודה! 🎉</button>
       </div>
     </div>

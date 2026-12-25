@@ -7,12 +7,23 @@ import VoiceClips from '../components/VoiceClips.jsx';
 import InstallBanner from '../components/InstallBanner.jsx';
 import { usePrefs } from '../hooks/useHebrewTTS.js';
 import { ratingLabel } from '../data/practiceLabels.js';
+import { weeklyStats, weeklySummaryText } from '../utils/weeklySummary.js';
 
-const card = 'rounded-2xl bg-white p-4 shadow-sm';
+const card = 'rounded-3xl bg-white p-4 shadow-soft';
 const DAY = 86400000;
 
 export default function Dashboard({ goJourney, goSettings }) {
-  const { runs, logs, startRun, profile } = useApp();
+  const { runs, logs, startRun, profile, plan } = useApp();
+  const [shared, setShared] = React.useState('');
+  const week = weeklyStats(logs);
+  const share = async () => {
+    const text = weeklySummaryText({ profile, logs, runs, plan });
+    try {
+      if (navigator.share) { await navigator.share({ text }); setShared('נפתח חלון השיתוף ✓'); return; }
+    } catch (e) { if (e?.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(text); setShared('הסיכום הועתק – אפשר להדביק בוואטסאפ ✓'); }
+    catch { setShared(text); }
+  };
   const prefs = usePrefs();
   const done = runs.filter((r) => r.status === 'completed');
   const last = done[done.length - 1];
@@ -34,6 +45,18 @@ export default function Dashboard({ goJourney, goSettings }) {
           <div className="text-xs text-navy-600">תאריך גיבוי אחרון: {prefs.lastBackupAt ? new Date(prefs.lastBackupAt).toLocaleDateString('he-IL') : 'עדיין לא בוצע'}</div>
         </div>
       )}
+      <section className={`${card} bg-gradient-to-l from-sun-100 to-white`}>
+        <h2 className="mb-1 text-xl font-extrabold text-navy-800">🗓️ השבוע של {profile?.firstName}</h2>
+        <div className="mb-3 grid grid-cols-3 gap-2 text-center">
+          <div className="rounded-2xl bg-white p-2 shadow-sm"><div className="text-2xl font-extrabold text-navy-800">{week.count}</div><div className="text-xs text-navy-600">משימות</div></div>
+          <div className="rounded-2xl bg-white p-2 shadow-sm"><div className="text-2xl font-extrabold text-navy-800">{week.days}/7</div><div className="text-xs text-navy-600">ימים עם תרגול</div></div>
+          <div className="rounded-2xl bg-white p-2 shadow-sm"><div className="text-2xl font-extrabold text-navy-800">{week.streak}</div><div className="text-xs text-navy-600">ימים ברצף 🔥</div></div>
+        </div>
+        {week.hard.length > 0 && <p className="mb-2 text-sm text-navy-700">💪 ממשיכים לחזק: {week.hard.join(', ')}</p>}
+        <button type="button" onClick={share} className="tap w-full rounded-2xl bg-navy-700 py-2 font-bold text-white">📤 שיתוף סיכום שבועי (וואטסאפ / גננת)</button>
+        {shared && <p className="mt-2 whitespace-pre-line text-sm text-navy-600">{shared}</p>}
+      </section>
+
       <section className={card}>
         <h2 className="mb-2 text-xl font-extrabold text-navy-800">התקדמות לאורך זמן – {profile?.firstName}</h2>
         <ProgressChart runs={runs} />

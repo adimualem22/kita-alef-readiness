@@ -1,0 +1,33 @@
+name: Smoke test (branches)
+
+on:
+  push:
+    branches-ignore: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/make-icons.mjs
+      - run: npm run build
+      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: (npx vite preview --port 4173 --strictPort &) && sleep 3 && PRINT_SHOTS=1 node scripts/smoke.mjs
+      - if: always()
+        run: node -e "const s=require('sharp');for(const f of ['icon-192','icon-maskable-512'])s('public/icons/'+f+'.png').resize(192).jpeg({quality:70}).toBuffer().then(b=>console.log('@@SHOT '+f+' '+b.toString('base64')))"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-shots
+          path: |
+            shots/
+            public/icons/

@@ -1,12 +1,13 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext.jsx';
 import { getAssessmentTasks, AREAS } from '../data/assessmentData.js';
 import ItemPlayer from '../components/ItemPlayer.jsx';
 import ParentBar from '../components/ParentBar.jsx';
 import ParentGate from '../components/ParentGate.jsx';
+import PathStrip from '../components/PathStrip.jsx';
 import Companion from '../components/Companion.jsx';
 import { emitCompanion } from '../utils/companion.js';
-import { getCharacter, LANDS } from '../data/characters.js';
+import { LANDS } from '../data/characters.js';
 import IntroCard from '../components/IntroCard.jsx';
 import { LandCard } from '../components/StoryCards.jsx';
 import { getIntro, introKeyForTask } from '../data/introData.js';
@@ -19,7 +20,7 @@ export default function AssessmentRunner({ runId, startIndex, onExit }) {
   const run = runs.find((r) => r.id === runId);
   const tasks = useMemo(() => getAssessmentTasks(run.itemSetVersion), [run.itemSetVersion]);
   const { stop } = useHebrewTTS();
-  const [taskIndex, setTaskIndex] = useState(startIndex ?? run.cursor?.taskIndex ?? 0);
+  const [taskIndex] = useState(startIndex ?? run.cursor?.taskIndex ?? 0);
   const task = tasks[taskIndex];
   const result = run.taskResults[task?.id] || {};
   const needsIntro = (t, r) => t.kind !== 'questionnaire' && !!getIntro(introKeyForTask(t), run.itemSetVersion)
@@ -38,15 +39,8 @@ export default function AssessmentRunner({ runId, startIndex, onExit }) {
   const setCursor = (ti, ii) => patchRun(run.id, (r) => ({ ...r, cursor: { taskIndex: ti, itemIndex: ii } }));
   const updateResult = (patch) => patchRun(run.id, (r) => ({ ...r, taskResults: { ...r.taskResults, [task.id]: { ...(r.taskResults[task.id] || {}), ...patch } } }));
 
-  const goTo = (ti) => {
-    stop();
-    if (ti >= tasks.length) { setCursor(0, 0); onExit(); return; }
-    setTaskIndex(ti); setItemIndex(0); setCursor(ti, 0);
-    setShowIntro(needsIntro(tasks[ti], run.taskResults[tasks[ti].id]));
-    setShowLand(needsLand(ti));
-    window.scrollTo?.(0, 0);
-  };
-  const next = () => goTo(taskIndex + 1);
+  // Every finished stop goes back to the map, so the child sees the animal walk to the next place.
+  const next = () => { stop(); setCursor(taskIndex + 1 < tasks.length ? taskIndex + 1 : 0, 0); onExit(); };
   const complete = () => { emitCompanion('cheer'); successChime(); sparkle(); updateResult({ done: true }); };
 
   const onItemDone = (res) => {
@@ -67,6 +61,9 @@ export default function AssessmentRunner({ runId, startIndex, onExit }) {
   const showBar = !intro && !landCard && ['items', 'letterBoard', 'parentOnly', 'paper'].includes(task.kind);
   const canContinue = result.rating != null;
   const key = task.kind === 'questionnaire' ? (task.id === 'emotionalQ' ? 'emotional' : 'social') : null;
+
+  const mainRef = useRef(null);
+  useEffect(() => { mainRef.current?.scrollTo?.(0, 0); }, [showLand, showIntro, itemIndex]);
 
   const body = () => {
     if (landCard) return <LandCard key={task.area} area={task.area} onGo={() => setShowLand(false)} />;
@@ -110,7 +107,7 @@ export default function AssessmentRunner({ runId, startIndex, onExit }) {
   };
 
   return (
-    <div className="child-zone fixed inset-0 z-40 flex flex-col bg-[#fff8e7]">
+    <div className="child-zone fixed inset-0 z-40 flex flex-col bg-[#fff6ee]">
       <header className="border-b border-sun-200 bg-sun-100 px-3 py-2 no-print">
         <div className="flex items-center gap-2">
           <button type="button" onClick={() => { stop(); onExit(); }} className="tap rounded-xl bg-white px-3 py-2 text-sm font-bold text-navy-700 shadow">🏠 חזרה להתחלה</button>
@@ -122,14 +119,13 @@ export default function AssessmentRunner({ runId, startIndex, onExit }) {
           <div className="mt-1 h-2 overflow-hidden rounded-full bg-white"><div className="h-full rounded-full bg-sun-500" style={{ width: `${((taskIndex + (result.done ? 1 : 0)) / tasks.length) * 100}%` }} /></div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-lg flex-1 overflow-y-auto px-4 py-4">
-        <div className="mb-2 flex items-end justify-between">
+      <main ref={mainRef} className="mx-auto w-full max-w-lg flex-1 overflow-y-auto px-4 py-4">
+        {!landCard && !intro && task.kind === 'items' ? <PathStrip step={result.done ? task.items.length : itemIndex} total={task.items.length} area={task.area} /> : !landCard && <div className="mb-2 flex items-end justify-between">
           <Companion size={56} />
           <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-navy-600 shadow">{LANDS[task.area]?.icon} {LANDS[task.area]?.name}</span>
-        </div>
+        </div>}
         {!intro && !landCard && task.kind !== 'items' && task.kind !== 'questionnaire' && <h1 className="mb-3 text-center text-2xl font-extrabold text-navy-800">{task.title}</h1>}
         {body()}
-        {!intro && !landCard && task.kind === 'items' && !result.done && <div className="mt-4 flex justify-center gap-1">{task.items.map((_, i) => <span key={i} className={`h-2.5 w-2.5 rounded-full ${i <= itemIndex ? 'bg-sun-500' : 'bg-sun-200'}`} />)}</div>}
       </main>
       {showBar && <ParentBar result={result} onChange={updateResult} />}
     </div>

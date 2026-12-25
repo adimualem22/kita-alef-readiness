@@ -7,10 +7,10 @@ import {
 } from './itemKit.js';
 
 export const DOMAINS = {
-  cognitive: { id: 'cognitive', label: 'קוגניטיבי ולימודי', short: 'קוגניטיבי', color: '#0ea5e9', icon: '🧠' },
-  motor: { id: 'motor', label: 'מוטורי ופיזיולוגי', short: 'מוטורי', color: '#10b981', icon: '✏️' },
-  emotional: { id: 'emotional', label: 'רגשי', short: 'רגשי', color: '#f59e0b', icon: '💛' },
-  social: { id: 'social', label: 'חברתי', short: 'חברתי', color: '#a855f7', icon: '🤝' },
+  cognitive: { id: 'cognitive', label: 'קוגניטיבי ולימודי', short: 'קוגניטיבי', color: '#5b63e6', icon: '🧠' },
+  motor: { id: 'motor', label: 'מוטורי ופיזיולוגי', short: 'מוטורי', color: '#16a888', icon: '✏️' },
+  emotional: { id: 'emotional', label: 'רגשי', short: 'רגשי', color: '#f9733f', icon: '💛' },
+  social: { id: 'social', label: 'חברתי', short: 'חברתי', color: '#b25bd6', icon: '🤝' },
 };
 export const DOMAIN_ORDER = ['cognitive', 'motor', 'emotional', 'social'];
 

@@ -1,6 +1,6 @@
 // UI preferences kept in localStorage (Gemini key never leaves the device and is never exported).
 const KEY = 'kita-alef-prefs-v1';
-const DEFAULTS = { geminiKey: '', voiceURI: '', autoRead: true, sfx: true, lastBackupAt: '', installDismissed: false };
+const DEFAULTS = { geminiKey: '', voiceURI: '', autoRead: true, sfx: true, lastBackupAt: '', installDismissed: false, stickersSeen: -1 };
 let cache = null;
 const listeners = new Set();
 

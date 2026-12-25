@@ -14,7 +14,7 @@ function open() {
       if (!db.objectStoreNames.contains('practiceLogs')) db.createObjectStore('practiceLogs', { keyPath: 'id' });
       if (!db.objectStoreNames.contains('voiceClips')) db.createObjectStore('voiceClips', { keyPath: 'id' });
     };
-    req.onsuccess = () => resolve(req.result);
+    req.onsuccess = () => { req.result.onversionchange = () => { req.result.close(); dbPromise = null; }; resolve(req.result); };
     req.onerror = () => reject(req.error);
   });
   return dbPromise;

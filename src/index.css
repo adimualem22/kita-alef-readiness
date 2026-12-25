@@ -2,15 +2,23 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { --bg-child: #fff8e7; }
+:root { --bg-child: #fff6ee; --ink: #241e44; }
 html, body, #root { height: 100%; }
 body {
-  margin: 0; background: var(--bg-child); color: #1e293b;
+  margin: 0; color: var(--ink);
+  background-color: var(--bg-child);
+  background-image:
+    radial-gradient(circle at 12% -10%, rgba(255, 166, 110, 0.28), transparent 42%),
+    radial-gradient(circle at 110% 30%, rgba(124, 134, 247, 0.18), transparent 40%),
+    radial-gradient(rgba(47, 40, 83, 0.06) 1.2px, transparent 1.3px);
+  background-size: auto, auto, 22px 22px;
+  background-attachment: fixed;
   font-family: 'Heebo', 'Assistant', system-ui, 'Segoe UI', Arial, sans-serif;
   -webkit-text-size-adjust: 100%; overscroll-behavior-y: none;
 }
+h1, h2, h3 { font-family: 'Rubik', 'Heebo', system-ui, sans-serif; letter-spacing: -0.01em; }
 button { font-family: inherit; }
-.parent-theme { background: #f1f5f9; }
+.parent-theme { background: #f4f2fb; }
 
 /* Child touch protections */
 .child-zone, .child-zone * {
@@ -20,12 +28,23 @@ button { font-family: inherit; }
 .tap { min-height: 52px; min-width: 52px; }
 .safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), 0px); }
 
+/* Soft, toy-like surfaces */
+.child-zone .shadow, .child-zone .shadow-md { box-shadow: 0 5px 0 rgba(47, 40, 83, 0.07), 0 12px 24px -10px rgba(47, 40, 83, 0.22); }
+.child-zone .shadow-lg { box-shadow: 0 6px 0 rgba(170, 60, 20, 0.28), 0 14px 26px -10px rgba(249, 115, 63, 0.55); }
+.nav-pill { box-shadow: 0 -2px 0 rgba(47, 40, 83, 0.04), 0 10px 30px -6px rgba(47, 40, 83, 0.28); }
+.sticker { filter: drop-shadow(0 3px 0 rgba(47, 40, 83, 0.18)); }
+.sticker-locked { filter: grayscale(1) brightness(0) opacity(0.12); }
+
 @keyframes pop { 0% { transform: scale(0.85); opacity: 0; } 60% { transform: scale(1.06); } 100% { transform: scale(1); opacity: 1; } }
 .pop { animation: pop 0.35s ease-out both; }
-@keyframes glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.0); } 50% { box-shadow: 0 0 0 8px rgba(251, 191, 36, 0.55); } }
+@keyframes glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(249, 115, 63, 0.0); } 50% { box-shadow: 0 0 0 8px rgba(249, 115, 63, 0.45); } }
 .glow { animation: glow 1.2s ease-in-out infinite; }
 @keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 .floaty { animation: floaty 2.2s ease-in-out infinite; }
+@keyframes wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-8deg) scale(1.1); } 75% { transform: rotate(8deg) scale(1.1); } }
+.wiggle { animation: wiggle 0.6s ease-in-out 2; }
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+.rays { animation: spin-slow 9s linear infinite; background: repeating-conic-gradient(from 0deg, rgba(255, 210, 120, 0.55) 0 12deg, transparent 12deg 30deg); border-radius: 9999px; }
 
 .print-only { display: none; }
 @media print {
@@ -45,3 +64,16 @@ button { font-family: inherit; }
 .animal-cheer { animation: hop 0.8s ease-out 2; }
 .animal-try { animation: tilt 0.9s ease-in-out; }
 .animal-run { animation: dash 0.25s linear infinite; }
+
+/* The drawn hero: legs and arms swing while walking */
+.hero-leg, .hero-arm { transform-box: fill-box; transform-origin: 50% 0; }
+.hero-tail { transform-box: fill-box; transform-origin: 0 100%; animation: tail 1.6s ease-in-out infinite; }
+.hero-eyes { transform-box: fill-box; transform-origin: center; animation: blink 4s infinite; }
+@keyframes tail { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(12deg); } }
+@keyframes blink { 0%, 95%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+@keyframes swing { 0%, 100% { transform: rotate(28deg); } 50% { transform: rotate(-28deg); } }
+@keyframes stride { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-5px) rotate(2deg); } }
+.hero-walk, .animal-run.hero { animation: stride 0.36s ease-in-out infinite; }
+.hero-walk .hero-leg-a, .hero-walk .hero-arm-b, .animal-run .hero-leg-a, .animal-run .hero-arm-b { animation: swing 0.72s ease-in-out infinite; }
+.hero-walk .hero-leg-b, .hero-walk .hero-arm-a, .animal-run .hero-leg-b, .animal-run .hero-arm-a { animation: swing 0.72s ease-in-out -0.36s infinite; }
+@media (prefers-reduced-motion: reduce) { .hero, .hero * { animation: none !important; } }

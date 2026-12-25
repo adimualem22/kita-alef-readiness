@@ -3,10 +3,13 @@ import { useApp } from '../context/AppContext.jsx';
 import { DOMAINS, DOMAIN_ORDER } from '../data/assessmentData.js';
 import { pickToday } from '../utils/planEngine.js';
 import ActivityPlayer from './ActivityPlayer.jsx';
-import { tapSound } from '../utils/sfx.js';
 import { StoryChapter } from '../components/StoryCards.jsx';
 import RewardWatcher from '../components/RewardWatcher.jsx';
 import Companion from '../components/Companion.jsx';
+import SpeakStage from './SpeakStage.jsx';
+import { tapSound } from '../utils/sfx.js';
+import StickerCelebration from '../components/StickerCelebration.jsx';
+import { totalStars, streakDays, stickersUnlocked, STARS_PER_STICKER, STICKERS } from '../utils/rewards.js';
 
 function Card({ a, onPlay, big }) {
   const d = DOMAINS[a.domain];
@@ -23,27 +26,53 @@ function Card({ a, onPlay, big }) {
   );
 }
 
-export default function PracticeScreen({ goHome }) {
-  const { plan, logs, createStarterPlan, profile, stars } = useApp();
+export default function PracticeScreen({ goHome, goAlbum }) {
+  const { plan, logs, runs, createStarterPlan, profile } = useApp();
   const [playing, setPlaying] = useState(null);
+  const [speaking, setSpeaking] = useState(false);
+  if (speaking) return <SpeakStage onClose={() => setSpeaking(false)} onHome={() => { setSpeaking(false); goHome(); }} />;
   if (playing) return <ActivityPlayer activity={playing} onClose={() => setPlaying(null)} onHome={goHome} />;
   const { picks, doneToday } = pickToday(plan, logs);
   const total = logs.length;
   const path = total % 10;
+  const stars = totalStars(runs, logs);
+  const streak = streakDays(logs);
+  const toNext = stickersUnlocked(stars) >= STICKERS.length ? 0 : STARS_PER_STICKER - (stars % STARS_PER_STICKER);
   return (
     <div className="child-zone mx-auto max-w-lg px-4 pb-6 pt-4">
+      <StickerCelebration goAlbum={goAlbum} />
       <button type="button" onClick={goHome} className="tap mb-3 rounded-xl bg-white px-4 py-2 text-sm font-bold text-navy-700 shadow">🏠 חזרה להתחלה</button>
-      <header className="mb-4 flex items-center justify-between">
+      <header className="mb-3 flex items-center justify-between">
         <div className="flex items-end gap-2">
-          <div className="pt-4"><Companion size={48} /></div>
+          <Companion size={52} />
           <div>
-            <h1 className="text-3xl font-extrabold text-navy-800">המשימות שלי</h1>
+            <h1 className="text-2xl font-extrabold text-navy-800">המשימות שלי</h1>
             <p className="text-navy-600">{profile?.firstName}, מה נשחק היום?</p>
           </div>
         </div>
-        <div className="rounded-2xl bg-sun-200 px-4 py-2 text-xl font-extrabold text-amber-800">⭐ {stars}</div>
+        <button type="button" onClick={goAlbum} className="rounded-2xl bg-sun-200 px-4 py-2 text-xl font-extrabold text-amber-800" aria-label={`${stars} כוכבים, לאלבום המדבקות`}>⭐ {stars}</button>
       </header>
       {profile?.character && <StoryChapter />}
+      <div className="mb-4 grid grid-cols-2 gap-2">
+        <div className="rounded-2xl bg-white p-3 text-center shadow">
+          <div className="text-2xl">{streak > 0 ? '🔥' : '🌱'}</div>
+          <div className="text-sm font-bold text-navy-700">{streak > 1 ? `${streak} ימים ברצף!` : streak === 1 ? 'יום ראשון ברצף' : 'מתחילים רצף היום'}</div>
+        </div>
+        <button type="button" onClick={goAlbum} className="rounded-2xl bg-white p-3 text-center shadow">
+          <div className="text-2xl">🎁</div>
+          <div className="text-sm font-bold text-navy-700">{toNext ? `עוד ${toNext} ⭐ למדבקה` : 'האלבום מלא!'}</div>
+        </button>
+      </div>
+
+      <button type="button" onClick={() => { tapSound(); setSpeaking(true); }}
+        className="tap mb-4 flex w-full items-center gap-3 rounded-3xl border-4 border-mint-400 bg-white p-4 text-right shadow-md active:scale-[0.98]">
+        <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-mint-100 text-4xl">🎤</span>
+        <span className="flex-1">
+          <span className="block text-xl font-extrabold text-navy-800">מדברים בקול</span>
+          <span className="text-sm text-navy-600">אומרים את השם, סופרים עד 10, מספרים וצבעים · 4 דקות</span>
+        </span>
+        <span className="text-3xl text-mint-500">▶</span>
+      </button>
 
       <div className="mb-4 rounded-3xl bg-gradient-to-l from-sky-100 to-mint-100 p-3">
         <div className="mb-1 text-sm font-bold text-navy-700">שביל הכוכבים</div>
