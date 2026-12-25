@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useBack } from '../hooks/useBack.js';
 import { useApp } from '../context/AppContext.jsx';
 import { useHebrewTTS } from '../hooks/useHebrewTTS.js';
 import ScriptBox from '../components/ScriptBox.jsx';
@@ -338,6 +339,7 @@ export default function SpeakStage({ onClose, onHome }) {
   const done = results.length >= items.length;
   const next = (r) => { setResults((rs) => [...rs, r]); setI((k) => k + 1); };
   const exit = (fn) => { stop(); fn(); };
+  useBack(true, () => exit(onClose));
 
   return (
     <div className="child-zone fixed inset-0 z-40 flex flex-col bg-[#fff6ee]">

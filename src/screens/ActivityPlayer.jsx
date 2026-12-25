@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useBack } from '../hooks/useBack.js';
 import * as db from '../utils/storageDB.js';
 import PathStrip from '../components/PathStrip.jsx';
 import { SKILLS } from '../data/assessmentData.js';
@@ -126,6 +127,7 @@ export default function ActivityPlayer({ activity, onClose, onHome }) {
   }, [loaded, showIntro]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const finish = () => { setFinished(true); db.setMeta('practiceDraft', null).catch(() => {}); };
+  useBack(true, () => { stop(); onClose(); });
   const dom = DOMAINS[activity.domain];
   return (
     <div className="child-zone fixed inset-0 z-40 flex flex-col bg-[#fff6ee]">

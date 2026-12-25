@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useBack } from '../hooks/useBack.js';
 import { PHOTO_LABELS } from '../utils/gemini.js';
 import { ratingLabel } from '../data/practiceLabels.js';
 
@@ -6,6 +7,7 @@ const fmt = (iso) => new Date(iso).toLocaleDateString('he-IL');
 
 export default function Portfolio({ runs, logs }) {
   const [zoom, setZoom] = useState(null);
+  useBack(!!zoom, () => setZoom(null), 5);
   const keys = Object.keys(PHOTO_LABELS);
   const rows = keys.map((k) => ({ k, items: runs.filter((r) => r.paperStationPhotos?.[k]).map((r) => ({ run: r, photo: r.paperStationPhotos[k] })) })).filter((x) => x.items.length);
   const practicePhotos = logs.filter((l) => l.photo);

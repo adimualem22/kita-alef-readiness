@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useBack } from '../hooks/useBack.js';
 import Logo from '../components/Logo.jsx';
 
 export const MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
@@ -29,6 +30,7 @@ export function ProfileForm({ initial, onSave, submitLabel, onDraft }) {
 export default function ProfileSetup({ onSave }) {
   const [step, setStep] = useState('welcome');
   const [draft, setDraft] = useState({});
+  useBack(step === 'form', () => setStep('welcome'));
   return (
     <div className="mx-auto flex min-h-full max-w-md flex-col gap-4 p-6">
       {step === 'form' && (

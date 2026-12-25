@@ -1,4 +1,5 @@
 import React from 'react';
+import { useBack } from '../hooks/useBack.js';
 import { useApp } from '../context/AppContext.jsx';
 import { useHebrewTTS, usePrefs } from '../hooks/useHebrewTTS.js';
 import { stickersUnlocked } from '../utils/rewards.js';
@@ -19,8 +20,9 @@ export default function RewardWatcher() {
   React.useEffect(() => {
     if (fresh && !spoken) { setSpoken(true); successChime(); setTimeout(sparkle, 300); setTimeout(() => speak(`פְּרָס חָדָשׁ! ${fresh.nameN}`), 500); }
   }, [fresh, spoken]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!fresh || !profile?.character) return null;
   const take = () => saveProfile({ ...profile, rewardsSeen: list.length, accessory: fresh.kind === 'acc' ? fresh.id : profile.accessory });
+  useBack(!!fresh, take, 5);
+  if (!fresh || !profile?.character) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-6">
       <div className="pop w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-2xl">

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useBack } from '../hooks/useBack.js';
 import { useApp } from '../context/AppContext.jsx';
 import { getAssessmentTasks, AREAS } from '../data/assessmentData.js';
 import ItemPlayer from '../components/ItemPlayer.jsx';
@@ -62,6 +63,7 @@ export default function AssessmentRunner({ runId, startIndex, onExit }) {
   const canContinue = result.rating != null;
   const key = task.kind === 'questionnaire' ? (task.id === 'emotionalQ' ? 'emotional' : 'social') : null;
 
+  useBack(true, () => { stop(); onExit(); });
   const mainRef = useRef(null);
   useEffect(() => { mainRef.current?.scrollTo?.(0, 0); }, [showLand, showIntro, itemIndex]);
 

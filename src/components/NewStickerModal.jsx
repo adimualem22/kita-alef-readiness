@@ -1,9 +1,11 @@
 import React, { useEffect } from 'react';
+import { useBack } from '../hooks/useBack.js';
 import { successChime } from '../utils/sfx.js';
 import { useHebrewTTS } from '../hooks/useHebrewTTS.js';
 
 export default function NewStickerModal({ sticker, onClose, onAlbum }) {
   const { speak } = useHebrewTTS();
+  useBack(true, onClose, 5);
   useEffect(() => { successChime(); speak(`יֵשׁ לָנוּ מַדְבֵּקָה חֲדָשָׁה! ${sticker.name}!`); }, [sticker, speak]);
   return (
     <div className="child-zone fixed inset-0 z-50 flex items-center justify-center bg-navy-900/50 p-6" role="dialog" aria-modal="true" aria-label="מדבקה חדשה">

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useBack } from '../hooks/useBack.js';
 import { useApp } from '../context/AppContext.jsx';
 import { getAssessmentTasks } from '../data/assessmentData.js';
 import FactoryResetModal from '../components/FactoryResetModal.jsx';
@@ -37,6 +38,11 @@ export default function JourneyScreen({ goParent, goAlbum }) {
   const stars = totalStars(runs, logs);
   const streak = streakDays(logs);
   const allDone = active && doneCount === tasks.length;
+
+  useBack(picking && !!profile?.character, () => setPicking(false));
+  useBack(collection, () => setCollection(false));
+  useBack(finished, () => setFinished(false));
+  useBack(confirmReset, () => setConfirmReset(false), 3);
 
   if (!profile?.character || picking) {
     return <CharacterPicker current={profile?.character} onCancel={profile?.character ? () => setPicking(false) : null}

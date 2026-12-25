@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useBack } from '../hooks/useBack.js';
 import { useApp } from '../context/AppContext.jsx';
 import ParentGate from '../components/ParentGate.jsx';
 import Dashboard from './Dashboard.jsx';
@@ -26,6 +27,7 @@ function Reports() {
 export default function ParentArea({ goJourney }) {
   const { lockParent } = useApp();
   const [tab, setTab] = useState('dash');
+  useBack(tab !== 'dash', () => setTab('dash'));
   return (
     <div className="parent-theme min-h-full">
       <ParentGate>

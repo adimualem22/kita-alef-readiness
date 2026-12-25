@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
+import { useBack } from '../hooks/useBack.js';
 import { useApp } from '../context/AppContext.jsx';
 
 // Parent-gated factory reset: solve a math prompt OR press-and-hold for 2 seconds.
@@ -12,6 +13,7 @@ export default function FactoryResetModal({ onClose }) {
   const [busy, setBusy] = useState(false);
   const timer = useRef(null);
 
+  useBack(true, () => { if (!busy) onClose(); }, 5);
   const run = async () => { if (busy) return; setBusy(true); await resetAll(); };
   const check = () => { if (Number(val) === a + b) run(); else { setWrong(true); setVal(''); } };
   const startHold = () => {
