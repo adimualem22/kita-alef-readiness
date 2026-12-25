@@ -1,6 +1,6 @@
-// Thin IndexedDB wrapper. Stores: meta (profile/plan), assessmentRuns, practiceLogs.
+// Thin IndexedDB wrapper. Stores: meta (profile/plan), assessmentRuns, practiceLogs, voiceClips (local only, never exported).
 const DB_NAME = 'kita-alef-db';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 let dbPromise = null;
 
 function open() {
@@ -12,6 +12,7 @@ function open() {
       if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta', { keyPath: 'key' });
       if (!db.objectStoreNames.contains('assessmentRuns')) db.createObjectStore('assessmentRuns', { keyPath: 'id' });
       if (!db.objectStoreNames.contains('practiceLogs')) db.createObjectStore('practiceLogs', { keyPath: 'id' });
+      if (!db.objectStoreNames.contains('voiceClips')) db.createObjectStore('voiceClips', { keyPath: 'id' });
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
@@ -45,6 +46,15 @@ export const deleteRun = (id) => tx('assessmentRuns', 'readwrite', (s) => wrap(s
 export const getLogs = () => tx('practiceLogs', 'readonly', (s) => wrap(s.getAll())).then((r) => r.sort((a, b) => a.completedAt.localeCompare(b.completedAt)));
 export const addLog = (log) => tx('practiceLogs', 'readwrite', (s) => wrap(s.put(log)));
 
+const MAX_CLIPS = 40;
+export const getClips = () => tx('voiceClips', 'readonly', (s) => wrap(s.getAll())).then((r) => r.sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
+export const deleteClip = (id) => tx('voiceClips', 'readwrite', (s) => wrap(s.delete(id)));
+export async function addClip(clip) {
+  await tx('voiceClips', 'readwrite', (s) => wrap(s.put(clip)));
+  const all = await getClips();
+  for (const old of all.slice(MAX_CLIPS)) await deleteClip(old.id);
+}
+
 export async function exportAll() {
   const [childProfile, adaptivePlan, assessmentRuns, practiceLogs] = await Promise.all([getProfile(), getPlan(), getRuns(), getLogs()]);
   return { childProfile, adaptivePlan, assessmentRuns, practiceLogs };
@@ -52,7 +62,7 @@ export async function exportAll() {
 
 async function clearStore(name) { await tx(name, 'readwrite', (s) => wrap(s.clear())); }
 export async function clearAll() {
-  await Promise.all(['meta', 'assessmentRuns', 'practiceLogs'].map(clearStore));
+  await Promise.all(['meta', 'assessmentRuns', 'practiceLogs', 'voiceClips'].map(clearStore));
 }
 
 export async function importAll(data) {

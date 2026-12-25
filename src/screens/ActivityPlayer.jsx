@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import * as db from '../utils/storageDB.js';
+import Companion from '../components/Companion.jsx';
 import IntroCard from '../components/IntroCard.jsx';
 import { getActivityIntro } from '../data/introData.js';
 import { useApp } from '../context/AppContext.jsx';
@@ -135,6 +136,7 @@ export default function ActivityPlayer({ activity, onClose, onHome }) {
         <div className="mt-1 truncate text-center text-sm font-bold text-navy-700">{activity.icon} {activity.title}</div>
       </header>
       <main className="mx-auto w-full max-w-lg flex-1 overflow-y-auto px-4 py-4">
+        <Companion size={52} className="mb-2" />
         {!loaded ? null : finished ? <Done activity={activity} photo={photo} onSaved={onClose} /> : showIntro ? (
           <IntroCard key={activity.id} intro={getActivityIntro(activity)} onStart={() => setShowIntro(false)} />
         ) : (

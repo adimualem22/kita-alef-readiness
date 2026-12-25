@@ -12,7 +12,7 @@ export const wordQ = (speechText, prompt, answer, others, extra = {}) => ({
 
 // Genuine phonetic rhyme: `target` and `answer` share the stressed vowel + ending; distractors do not.
 export const rhymeQ = (target, answer, distractors) => wordQ(
-  `אֵיזוֹ מִלָּה מִתְחַרֶזֶת עִם ${target.n}?`, `מי מתחרז עם ${strip(target.n)}?`, answer, distractors, { visual: { t: 'big', text: target.e } },
+  `אֵיזוֹ מִלָּה מִתְחַרֶזֶת עִם ${target.n}?`, `מי מתחרז עם ${strip(target.n)}?`, answer, distractors, { visual: { t: 'big', text: target.e }, sayAloud: true },
 );
 
 export const numOpts = (correct, others) => [

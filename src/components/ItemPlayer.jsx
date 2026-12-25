@@ -5,6 +5,9 @@ import ReadAgainButton from './ReadAgainButton.jsx';
 import { useHebrewTTS } from '../hooks/useHebrewTTS.js';
 import { tapSound, successChime, sparkle, softTry } from '../utils/sfx.js';
 import { strip } from '../data/vocab.js';
+import { emitCompanion } from '../utils/companion.js';
+import VoiceSay from './VoiceSay.jsx';
+import { TRY_LINES, HINT_LINE } from '../data/characters.js';
 
 const shuffle = (arr, avoidIdentity = false) => {
   const a = [...arr];
@@ -49,6 +52,7 @@ function ChoiceItem({ item, mode, hintBoost, onDone }) {
   const [right, setRight] = useState(null);
   const [ended, setEnded] = useState(false);
   const [msg, setMsg] = useState('');
+  const [sayStage, setSayStage] = useState(null); // pending onDone payload while the child says the word aloud
   const speakOpts = item.speakOptions ?? mode === 'practice';
   const showHint = mode === 'practice' && wrong.length >= (hintBoost ? 1 : 2) && right == null;
 
@@ -57,9 +61,10 @@ function ChoiceItem({ item, mode, hintBoost, onDone }) {
     tapSound();
     if (speakOpts && o.speechText) speak(o.speechText);
     if (o.correct) {
-      setRight(i); setMsg('כל הכבוד! 🌟');
+      setRight(i); setMsg('כל הכבוד! 🌟'); emitCompanion('cheer');
       setTimeout(() => { successChime(); sparkle(); }, 200);
-      setTimeout(() => onDone({ auto: autoFor(wrong.length), attempts: wrong.length + 1 }), 1300);
+      const payload = { auto: autoFor(wrong.length), attempts: wrong.length + 1 };
+      setTimeout(() => (item.sayAloud ? setSayStage(payload) : onDone(payload)), 1300);
     } else {
       softTry();
       const w = [...wrong, i];
@@ -67,7 +72,13 @@ function ChoiceItem({ item, mode, hintBoost, onDone }) {
       if (mode === 'assessment' && w.length >= MAX_ASSESS_MISSES) {
         setEnded(true); setMsg('כל הכבוד על המאמץ! נמשיך הלאה 💛');
         setTimeout(() => onDone({ auto: 0, attempts: w.length }), 1300);
-      } else setMsg(showHintMsg(w.length, hintBoost, mode));
+      } else {
+        const hintNow = mode === 'practice' && w.length >= (hintBoost ? 1 : 2);
+        const line = hintNow ? HINT_LINE : TRY_LINES[(w.length - 1) % TRY_LINES.length];
+        emitCompanion('say', line.t);
+        if (mode === 'practice') setTimeout(() => speak(line.n), 900);
+        setMsg(showHintMsg(w.length, hintBoost, mode));
+      }
     }
   };
 
@@ -97,6 +108,7 @@ function ChoiceItem({ item, mode, hintBoost, onDone }) {
         })}
       </div>
       <Feedback msg={msg} />
+      {sayStage && <VoiceSay word={strip(options.find((o) => o.correct).label)} wordN={options.find((o) => o.correct).speechText} itemId={item.id} onFinish={() => onDone(sayStage)} />}
     </div>
   );
 }
@@ -112,10 +124,10 @@ function ClapItem({ item, mode, hintBoost, onDone }) {
   const clap = () => { if (finished) return; tapSound(); setN((x) => x + 1); };
   const check = () => {
     if (n === item.syllables) {
-      setFinished(true); setMsg('כל הכבוד! 🌟'); successChime(); sparkle();
+      setFinished(true); setMsg('כל הכבוד! 🌟'); emitCompanion('cheer'); successChime(); sparkle();
       setTimeout(() => onDone({ auto: autoFor(tries), attempts: tries + 1 }), 1300);
     } else {
-      softTry();
+      softTry(); emitCompanion('try');
       const t = tries + 1; setTries(t); setN(0);
       if (mode === 'assessment' && t >= MAX_ASSESS_MISSES) {
         setFinished(true); setMsg('כל הכבוד על המאמץ! נמשיך הלאה 💛');
@@ -162,10 +174,10 @@ function SequenceItem({ item, mode, hintBoost, onDone }) {
     setPicked(p);
     if (p.length === cards.length) {
       if (p.every((o, i) => o === i)) {
-        setFinished(true); setMsg('כל הכבוד! 🌟'); successChime(); sparkle();
+        setFinished(true); setMsg('כל הכבוד! 🌟'); emitCompanion('cheer'); successChime(); sparkle();
         setTimeout(() => onDone({ auto: autoFor(tries), attempts: tries + 1 }), 1400);
       } else {
-        softTry();
+        softTry(); emitCompanion('try');
         const t = tries + 1; setTries(t);
         if (mode === 'assessment' && t >= MAX_ASSESS_MISSES) {
           setFinished(true); setMsg('כל הכבוד על המאמץ! נמשיך הלאה 💛');

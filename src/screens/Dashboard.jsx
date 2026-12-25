@@ -3,6 +3,7 @@ import { useApp } from '../context/AppContext.jsx';
 import { DOMAINS, DOMAIN_ORDER } from '../data/assessmentData.js';
 import ProgressChart from '../components/ProgressChart.jsx';
 import Portfolio from '../components/Portfolio.jsx';
+import VoiceClips from '../components/VoiceClips.jsx';
 import InstallBanner from '../components/InstallBanner.jsx';
 import { usePrefs } from '../hooks/useHebrewTTS.js';
 import { ratingLabel } from '../data/practiceLabels.js';
@@ -67,6 +68,11 @@ export default function Dashboard({ goJourney, goSettings }) {
       <section className={card}>
         <h3 className="mb-2 text-lg font-extrabold text-navy-800">🖼️ תיק עבודות – השוואה חזותית</h3>
         <Portfolio runs={runs} logs={logs} />
+      </section>
+
+      <section className={card}>
+        <h3 className="mb-2 text-lg font-extrabold text-navy-800">🎤 הקלטות קול</h3>
+        <VoiceClips />
       </section>
     </div>
   );

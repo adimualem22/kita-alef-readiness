@@ -4,7 +4,11 @@ import { getAssessmentTasks, AREAS } from '../data/assessmentData.js';
 import ItemPlayer from '../components/ItemPlayer.jsx';
 import ParentBar from '../components/ParentBar.jsx';
 import ParentGate from '../components/ParentGate.jsx';
+import Companion from '../components/Companion.jsx';
+import { emitCompanion } from '../utils/companion.js';
+import { getCharacter, LANDS } from '../data/characters.js';
 import IntroCard from '../components/IntroCard.jsx';
+import { LandCard } from '../components/StoryCards.jsx';
 import { getIntro, introKeyForTask } from '../data/introData.js';
 import { LetterBoardTask, ParentOnlyTask, PaperTask, ObservationTask, QuestionnaireTask, ParentScript, NextButton } from '../components/AssessmentTasks.jsx';
 import { useHebrewTTS } from '../hooks/useHebrewTTS.js';
@@ -21,6 +25,14 @@ export default function AssessmentRunner({ runId, startIndex, onExit }) {
   const needsIntro = (t, r) => t.kind !== 'questionnaire' && !!getIntro(introKeyForTask(t), run.itemSetVersion)
     && !(r && (r.done || r.items?.length || r.data || r.rating != null)) && !run.paperStationPhotos[t.id];
   const [showIntro, setShowIntro] = useState(() => needsIntro(task, result) && !(run.cursor?.taskIndex === taskIndex && run.cursor.itemIndex > 0));
+  // A land story card appears when the journey enters a new child-facing land (never mid-task).
+  const needsLand = (ti) => {
+    const t = tasks[ti]; const prev = tasks[ti - 1];
+    const r = run.taskResults[t.id];
+    return ['literacy', 'math', 'motor'].includes(t.area) && (!prev || prev.area !== t.area) && !(r && (r.done || r.items?.length))
+      && !(run.cursor?.taskIndex === ti && run.cursor.itemIndex > 0);
+  };
+  const [showLand, setShowLand] = useState(() => needsLand(taskIndex));
   const [itemIndex, setItemIndex] = useState(() => (!result.done && run.cursor?.taskIndex === taskIndex ? run.cursor.itemIndex || 0 : 0));
 
   const setCursor = (ti, ii) => patchRun(run.id, (r) => ({ ...r, cursor: { taskIndex: ti, itemIndex: ii } }));
@@ -31,10 +43,11 @@ export default function AssessmentRunner({ runId, startIndex, onExit }) {
     if (ti >= tasks.length) { setCursor(0, 0); onExit(); return; }
     setTaskIndex(ti); setItemIndex(0); setCursor(ti, 0);
     setShowIntro(needsIntro(tasks[ti], run.taskResults[tasks[ti].id]));
+    setShowLand(needsLand(ti));
     window.scrollTo?.(0, 0);
   };
   const next = () => goTo(taskIndex + 1);
-  const complete = () => { successChime(); sparkle(); updateResult({ done: true }); };
+  const complete = () => { emitCompanion('cheer'); successChime(); sparkle(); updateResult({ done: true }); };
 
   const onItemDone = (res) => {
     const items = [...(result.items || [])];
@@ -45,16 +58,18 @@ export default function AssessmentRunner({ runId, startIndex, onExit }) {
       cursor: { taskIndex, itemIndex: last ? 0 : itemIndex + 1 },
       taskResults: { ...r.taskResults, [task.id]: { ...(r.taskResults[task.id] || {}), items, done: last ? true : false } },
     }));
-    if (last) { successChime(); sparkle(); } else setItemIndex(itemIndex + 1);
+    if (last) { emitCompanion('cheer'); successChime(); sparkle(); } else setItemIndex(itemIndex + 1);
   };
 
   const area = AREAS[task.area];
-  const intro = showIntro && task.kind !== 'questionnaire' ? getIntro(introKeyForTask(task), run.itemSetVersion) : null;
-  const showBar = !intro && ['items', 'letterBoard', 'parentOnly', 'paper'].includes(task.kind);
+  const landCard = showLand;
+  const intro = !landCard && showIntro && task.kind !== 'questionnaire' ? getIntro(introKeyForTask(task), run.itemSetVersion) : null;
+  const showBar = !intro && !landCard && ['items', 'letterBoard', 'parentOnly', 'paper'].includes(task.kind);
   const canContinue = result.rating != null;
   const key = task.kind === 'questionnaire' ? (task.id === 'emotionalQ' ? 'emotional' : 'social') : null;
 
   const body = () => {
+    if (landCard) return <LandCard key={task.area} area={task.area} onGo={() => setShowLand(false)} />;
     if (intro) return <IntroCard key={task.id} intro={intro} onStart={() => setShowIntro(false)} />;
     if (task.kind === 'items') {
       if (result.done) {
@@ -108,9 +123,13 @@ export default function AssessmentRunner({ runId, startIndex, onExit }) {
         </div>
       </header>
       <main className="mx-auto w-full max-w-lg flex-1 overflow-y-auto px-4 py-4">
-        {!intro && task.kind !== 'items' && task.kind !== 'questionnaire' && <h1 className="mb-3 text-center text-2xl font-extrabold text-navy-800">{task.title}</h1>}
+        <div className="mb-2 flex items-end justify-between">
+          <Companion size={56} />
+          <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-navy-600 shadow">{LANDS[task.area]?.icon} {LANDS[task.area]?.name}</span>
+        </div>
+        {!intro && !landCard && task.kind !== 'items' && task.kind !== 'questionnaire' && <h1 className="mb-3 text-center text-2xl font-extrabold text-navy-800">{task.title}</h1>}
         {body()}
-        {!intro && task.kind === 'items' && !result.done && <div className="mt-4 flex justify-center gap-1">{task.items.map((_, i) => <span key={i} className={`h-2.5 w-2.5 rounded-full ${i <= itemIndex ? 'bg-sun-500' : 'bg-sun-200'}`} />)}</div>}
+        {!intro && !landCard && task.kind === 'items' && !result.done && <div className="mt-4 flex justify-center gap-1">{task.items.map((_, i) => <span key={i} className={`h-2.5 w-2.5 rounded-full ${i <= itemIndex ? 'bg-sun-500' : 'bg-sun-200'}`} />)}</div>}
       </main>
       {showBar && <ParentBar result={result} onChange={updateResult} />}
     </div>

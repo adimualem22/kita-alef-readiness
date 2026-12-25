@@ -35,3 +35,13 @@ button { font-family: inherit; }
   .print-card { break-inside: avoid; box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
   .parent-theme { background: #fff !important; }
 }
+
+/* Animal companion animations */
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes hop { 0% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-26px) rotate(-8deg); } 60% { transform: translateY(0) rotate(6deg); } 80% { transform: translateY(-10px); } 100% { transform: translateY(0); } }
+@keyframes tilt { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
+@keyframes dash { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-8px) rotate(-6deg); } 75% { transform: translateY(-8px) rotate(6deg); } }
+.animal-idle { animation: bob 2.4s ease-in-out infinite; }
+.animal-cheer { animation: hop 0.8s ease-out 2; }
+.animal-try { animation: tilt 0.9s ease-in-out; }
+.animal-run { animation: dash 0.25s linear infinite; }

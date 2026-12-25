@@ -96,6 +96,7 @@ function BackupSection() {
       <p className="mb-2 text-sm text-navy-600">תאריך גיבוי אחרון: <b>{prefs.lastBackupAt ? new Date(prefs.lastBackupAt).toLocaleString('he-IL') : 'עדיין לא בוצע'}</b></p>
       <button type="button" disabled={busy} onClick={exportNow} className="tap w-full rounded-xl bg-navy-700 py-3 text-lg font-bold text-white disabled:opacity-50">ייצוא גיבוי מלא</button>
       <p className="mt-1 text-xs text-navy-600">מטעמי אבטחה, מפתח ה-API אינו נשמר בקובץ הגיבוי.</p>
+      <p className="mt-1 text-xs text-navy-600">הקלטות הקול של הילד/ה נשארות במכשיר בלבד ואינן נכללות בגיבוי (שחזור מגיבוי ינקה אותן).</p>
       <button type="button" disabled={busy} onClick={() => fileRef.current?.click()} className="tap mt-3 w-full rounded-xl bg-navy-50 py-3 text-lg font-bold text-navy-700">שחזור מקובץ גיבוי</button>
       <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={pick} />
       {pending && (

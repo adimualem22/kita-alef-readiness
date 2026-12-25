@@ -6,3 +6,13 @@ Static React + Vite + Tailwind PWA for assessing, tracking and practicing first-
 - `npm run build` – production build into `dist/` (`base: './'`, so it works on GitHub Pages sub-paths and Netlify)
 - Data: IndexedDB (profile, assessment runs, plan, practice logs); preferences in localStorage; full JSON backup/restore in Parent Area → Settings (the Gemini key is never exported)
 - Icons: `node scripts/make-icons.mjs` regenerates `public/icons/*`
+
+
+## מסע החיה (Animal Journey)
+
+- **בחירת חבר למסע**: 10 חיות (אריה, פיל, קוף ועוד), נשמרת בפרופיל (`profile.character`). אפשר להחליף באוסף שלי.
+- **מפת עולמות**: כל תחום הוא ארץ (יער האותיות, הר המספרים, נחל היצירה, גן הלבבות, כפר החברים). החיה רצה לאורך שביל ההתקדמות, ובכניסה לארץ חדשה מופיע כרטיס הגעה מוקרא.
+- **פרסים ואוסף**: כל כוכב מקדם פתיחה של אביזרים (כובעים, כתר…) וקישוטי בית. החגיגה מוצגת רק במסכים רגועים, לעולם לא באמצע משימה.
+- **חבר שעוזר**: אחרי ניסיון לא מוצלח החיה מעודדת ("כמעט! ננסה עוד פעם"), ובתרגול גם מקריאה ונותנת רמז מנצנץ. אין X אדום, ציונים או צליל שגיאה.
+- **הקלטת קול**: בפריטי חריזה אחרי תשובה נכונה: "עכשיו תגידו בקול". הקלטה עד 5 שניות עם השמעה חזרה, נשמרת ב-IndexedDB (`voiceClips`) במכשיר בלבד, ללא הערכה אוטומטית. אזור ההורים מאפשר האזנה ומחיקה. ההקלטות אינן נכללות בגיבוי. אם אין מיקרופון או הרשאה, המשחק ממשיך כרגיל.
+- **סיפור יומי**: פרק חדש בכל יום תרגול (10 פרקים במחזור), מוקרא בניקוד ומוצג באיות מלא.

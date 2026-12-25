@@ -4,6 +4,9 @@ import { DOMAINS, DOMAIN_ORDER } from '../data/assessmentData.js';
 import { pickToday } from '../utils/planEngine.js';
 import ActivityPlayer from './ActivityPlayer.jsx';
 import { tapSound } from '../utils/sfx.js';
+import { StoryChapter } from '../components/StoryCards.jsx';
+import RewardWatcher from '../components/RewardWatcher.jsx';
+import Companion from '../components/Companion.jsx';
 
 function Card({ a, onPlay, big }) {
   const d = DOMAINS[a.domain];
@@ -21,7 +24,7 @@ function Card({ a, onPlay, big }) {
 }
 
 export default function PracticeScreen({ goHome }) {
-  const { plan, logs, createStarterPlan, profile } = useApp();
+  const { plan, logs, createStarterPlan, profile, stars } = useApp();
   const [playing, setPlaying] = useState(null);
   if (playing) return <ActivityPlayer activity={playing} onClose={() => setPlaying(null)} onHome={goHome} />;
   const { picks, doneToday } = pickToday(plan, logs);
@@ -31,12 +34,16 @@ export default function PracticeScreen({ goHome }) {
     <div className="child-zone mx-auto max-w-lg px-4 pb-6 pt-4">
       <button type="button" onClick={goHome} className="tap mb-3 rounded-xl bg-white px-4 py-2 text-sm font-bold text-navy-700 shadow">🏠 חזרה להתחלה</button>
       <header className="mb-4 flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-extrabold text-navy-800">המשימות שלי</h1>
-          <p className="text-navy-600">{profile?.firstName}, מה נשחק היום?</p>
+        <div className="flex items-end gap-2">
+          <div className="pt-4"><Companion size={48} /></div>
+          <div>
+            <h1 className="text-3xl font-extrabold text-navy-800">המשימות שלי</h1>
+            <p className="text-navy-600">{profile?.firstName}, מה נשחק היום?</p>
+          </div>
         </div>
-        <div className="rounded-2xl bg-sun-200 px-4 py-2 text-xl font-extrabold text-amber-800">⭐ {total}</div>
+        <div className="rounded-2xl bg-sun-200 px-4 py-2 text-xl font-extrabold text-amber-800">⭐ {stars}</div>
       </header>
+      {profile?.character && <StoryChapter />}
 
       <div className="mb-4 rounded-3xl bg-gradient-to-l from-sky-100 to-mint-100 p-3">
         <div className="mb-1 text-sm font-bold text-navy-700">שביל הכוכבים</div>
@@ -73,6 +80,7 @@ export default function PracticeScreen({ goHome }) {
           })}
         </>
       )}
+      <RewardWatcher />
     </div>
   );
 }

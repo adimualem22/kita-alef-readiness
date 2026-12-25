@@ -127,13 +127,15 @@ export function AppProvider({ children }) {
     setUnlockedUntil(0);
   }, []);
 
+  const stars = useMemo(() => state.runs.reduce((n, r) => n + Object.values(r.taskResults || {}).filter((x) => x.done && !x.skipped).length, 0) + state.logs.length, [state.runs, state.logs]);
+
   const value = useMemo(() => ({
-    ...state, reload: load, saveProfile, patchRun, startRun, finishRun, attachAiReport, adoptReportPlan, createStarterPlan, addPracticeLog, resetAll, discardRun,
+    ...state, stars, reload: load, saveProfile, patchRun, startRun, finishRun, attachAiReport, adoptReportPlan, createStarterPlan, addPracticeLog, resetAll, discardRun,
     parentUnlocked: () => Date.now() < unlockedUntil,
     unlockParent: () => setUnlockedUntil(Date.now() + GATE_MS),
     lockParent: () => setUnlockedUntil(0),
     gateOpen: Date.now() < unlockedUntil,
-  }), [state, unlockedUntil, load, saveProfile, patchRun, startRun, finishRun, attachAiReport, adoptReportPlan, createStarterPlan, addPracticeLog, resetAll, discardRun]);
+  }), [state, stars, unlockedUntil, load, saveProfile, patchRun, startRun, finishRun, attachAiReport, adoptReportPlan, createStarterPlan, addPracticeLog, resetAll, discardRun]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
