@@ -7,8 +7,8 @@ import { matchLetter } from '../utils/letterMatch.js';
 import { emitCompanion } from '../utils/companion.js';
 import { softTry, sparkle, tapSound } from '../utils/sfx.js';
 
-const BLOCKED = ['not-allowed', 'service-not-allowed', 'unsupported', 'audio-capture', 'network', 'language-not-supported'];
-const WHY = {
+export const BLOCKED = ['not-allowed', 'service-not-allowed', 'unsupported', 'audio-capture', 'network', 'language-not-supported'];
+export const WHY = {
   'not-allowed': 'צריך לאשר פעם אחת את המיקרופון: לוחצים על הסמל שליד הכתובת ← הרשאות ← מיקרופון ← אישור.',
   'service-not-allowed': 'הדפדפן לא מאפשר זיהוי דיבור כאן. כדאי לפתוח בכרום.',
   unsupported: 'בדפדפן הזה אין זיהוי דיבור. בכרום באנדרואיד זה עובד.',

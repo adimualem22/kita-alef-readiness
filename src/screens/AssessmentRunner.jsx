@@ -14,7 +14,7 @@ import { LANDS } from '../data/characters.js';
 import IntroCard from '../components/IntroCard.jsx';
 import { LandCard } from '../components/StoryCards.jsx';
 import { getIntro, introKeyForTask } from '../data/introData.js';
-import { LetterBoardTask, ParentOnlyTask, PaperTask, ObservationTask, QuestionnaireTask, ParentScript, NextButton } from '../components/AssessmentTasks.jsx';
+import { LetterBoardTask, AlphabetTask, ParentOnlyTask, PaperTask, ObservationTask, QuestionnaireTask, ParentScript, NextButton } from '../components/AssessmentTasks.jsx';
 import { useHebrewTTS } from '../hooks/useHebrewTTS.js';
 import { successChime, sparkle } from '../utils/sfx.js';
 
@@ -66,7 +66,7 @@ export default function AssessmentRunner({ runId, startIndex, onExit }) {
   const area = AREAS[task.area];
   const landCard = showLand;
   const intro = !landCard && showIntro && task.kind !== 'questionnaire' ? getIntro(introKeyForTask(task), run.itemSetVersion) : null;
-  const showBar = !intro && !landCard && ['items', 'letterBoard', 'parentOnly', 'paper'].includes(task.kind);
+  const showBar = !intro && !landCard && ['items', 'letterBoard', 'alphabet', 'parentOnly', 'paper'].includes(task.kind);
   const canContinue = result.rating != null;
   const key = task.kind === 'questionnaire' ? (task.id === 'emotionalQ' ? 'emotional' : 'social') : null;
 
@@ -102,6 +102,7 @@ export default function AssessmentRunner({ runId, startIndex, onExit }) {
         onStep={(step) => { setLessonStep(step); updateResult({ data: { step } }); }} />;
     }
     if (task.kind === 'letterBoard') return <LetterBoardTask task={task} result={result} onChange={updateResult} onDone={() => { complete(); next(); }} />;
+    if (task.kind === 'alphabet') return <AlphabetTask task={task} result={result} onChange={updateResult} canContinue={canContinue} onDone={() => { complete(); next(); }} />;
     if (task.kind === 'parentOnly') return <ParentOnlyTask task={task} canContinue={canContinue} onDone={() => { complete(); next(); }} />;
     if (task.kind === 'paper') {
       return (

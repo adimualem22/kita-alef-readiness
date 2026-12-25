@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { MOTOR_OBSERVATION, SCALE } from '../data/assessmentData.js';
 import { LETTERS, letterByCh, letterSpeech } from '../data/vocab.js';
+import AlphabetVoice from './AlphabetVoice.jsx';
 import SayLetter from './SayLetter.jsx';
 import { recognitionSupported } from '../utils/speechRecognizer.js';
 import PhotoCapture from './PhotoCapture.jsx';
@@ -108,6 +109,36 @@ export function ParentOnlyTask({ task, onDone, canContinue }) {
       <NextButton onClick={onDone} disabled={!canContinue}>סיימנו ➜</NextButton>
       {!canContinue && <p className="text-xs text-navy-600">סמנו בשורת ההורה למטה איך הלך, כדי להמשיך.</p>}
     </div>
+  );
+}
+
+// The alphabet in order: the app listens, lights up what it hears and fills in the parent's rating and note.
+// Without a microphone, or when the parent prefers, it is the usual parent-led task.
+export function AlphabetTask({ task, result, onChange, onDone, canContinue }) {
+  const [voice, setVoice] = useState(() => recognitionSupported() && result?.rating == null);
+  const [why, setWhy] = useState('');
+  const heard = ({ reached, missed, helped, heard: any }) => {
+    // The rating and note are only filled in when a parent has not written their own.
+    const auto = result?.data?.auto;
+    if (any) {
+      const own = helped.length ? LETTERS.findIndex((l) => l.ch === helped[0]) : reached; // before the first help
+      const rating = !helped.length && reached >= LETTERS.length && missed.length <= 3 ? 'easy' : own - task.start >= 7 ? 'hint' : 'hard';
+      const note = [own > task.start ? `נשמע לבד עד האות ${LETTERS[own - 1].ch}` : 'לא נשמע רצף לבד', helped.length && `נעזר באותיות ${helped.join(', ')}`, missed.length && `לא נשמעו בבירור: ${missed.join(', ')}`].filter(Boolean).join('. ');
+      onChange({
+        data: { auto: { rating, note } },
+        ...(result?.rating == null || result.rating === auto?.rating ? { rating } : {}),
+        ...(!result?.note || result.note === auto?.note ? { note } : {}),
+      });
+    }
+    onDone();
+  };
+  if (voice) return <AlphabetVoice start={task.start} intro={task.prompts[0].speechText} onDone={heard} onManual={() => setVoice(false)} onBlocked={(w) => { setWhy(w); setVoice(false); }} />;
+  return (
+    <>
+      {why && <div className="mb-3 rounded-2xl bg-sun-100 p-3 text-right text-sm font-bold text-navy-700">ℹ️ להורה: {why}</div>}
+      {recognitionSupported() && <button type="button" onClick={() => { tapSound(); setWhy(''); setVoice(true); }} className="tap mx-auto mb-4 block rounded-2xl bg-sun-500 px-6 py-3 text-lg font-bold text-white shadow-md">🎤 אומרים לאפליקציה</button>}
+      <ParentOnlyTask task={task} canContinue={canContinue} onDone={onDone} />
+    </>
   );
 }
 

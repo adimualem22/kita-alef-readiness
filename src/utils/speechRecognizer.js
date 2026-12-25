@@ -7,11 +7,12 @@ export const recognitionSupported = () => !!Rec;
 
 // Starts listening. Callbacks:
 //   onInterim(alternatives)  – partial text while the child is still talking
+//   onHeard(alternatives)    – every result, partial or final (for long, continuous speech)
 //   onFinal(alternatives)    – the recognizer's final alternatives (array of strings, best first)
 //   onError(code)            – 'not-allowed' | 'no-speech' | 'network' | 'audio-capture' | 'unsupported' | ...
 //   onEnd()                  – always called last
 // Returns { stop } – stop() ends listening and still delivers what was heard.
-export function listen({ continuous = false, maxSeconds = 8, onInterim, onFinal, onError, onEnd } = {}) {
+export function listen({ continuous = false, maxSeconds = 8, onInterim, onHeard, onFinal, onError, onEnd } = {}) {
   if (!Rec) { onError?.('unsupported'); onEnd?.(); return { stop() {} }; }
   let rec;
   try { rec = new Rec(); } catch { onError?.('unsupported'); onEnd?.(); return { stop() {} }; }
@@ -43,6 +44,7 @@ export function listen({ continuous = false, maxSeconds = 8, onInterim, onFinal,
   rec.onresult = (e) => {
     const alts = collect(e.results);
     const allFinal = Array.from(e.results).every((r) => r.isFinal);
+    onHeard?.(alts);
     if (allFinal) finals = alts;
     else { lastInterim = alts; onInterim?.(alts); }
   };
