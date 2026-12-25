@@ -133,7 +133,7 @@ const literacy = {
         { emoji: '🚶', label: 'דני הולך לגינה', speechText: 'דָּנִי הוֹלֵךְ לַגִּנָּה' },
         { emoji: '⚽', label: 'מוצא כדור', speechText: 'דָּנִי מוֹצֵא כַּדּוּר' },
         { emoji: '🏠', label: 'חוזרים הביתה', speechText: 'חוֹזְרִים הַבַּיְתָה' }])]),
-    { id: 'instr', kind: 'parentOnly', domain: 'cognitive', area: 'literacy', skill: 'instructions', title: 'הוראות בחדר', icon: '🏠',
+    { id: 'instr', kind: 'room', version: 'A', domain: 'cognitive', area: 'literacy', skill: 'instructions', title: 'הוראות בחדר', icon: '🏠',
       parentScript: 'אמרו כל הוראה פעם אחת בלבד, ללא הצבעה או רמזים, והסתכלו אם הילד מבצע בסדר הנכון. אפשר להתאים לחפצים בחדר.',
       prompts: [
         { speechText: 'לְכוּ אֶל הַדֶּלֶת וְאַחַר כָּךְ הָבִיאוּ לִי כָּרִית.', text: 'הוראה בת 2 שלבים: "לכו אל הדלת ואחר כך הביאו לי כרית"' },
@@ -178,7 +178,7 @@ const literacy = {
         { emoji: '🪣', label: 'ממלאת דלי', speechText: 'נוֹעָה מְמַלֵּאת דְּלִי' },
         { emoji: '🌧️', label: 'יורד גשם', speechText: 'יוֹרֵד גֶּשֶׁם' },
         { emoji: '😄', label: 'צוחקת', speechText: 'נוֹעָה צוֹחֶקֶת' }])]),
-    { id: 'instr', kind: 'parentOnly', domain: 'cognitive', area: 'literacy', skill: 'instructions', title: 'הוראות בחדר', icon: '🏠',
+    { id: 'instr', kind: 'room', version: 'B', domain: 'cognitive', area: 'literacy', skill: 'instructions', title: 'הוראות בחדר', icon: '🏠',
       parentScript: 'אמרו כל הוראה פעם אחת בלבד, ללא הצבעה או רמזים, והסתכלו אם הילד מבצע בסדר הנכון. אפשר להתאים לחפצים בחדר.',
       prompts: [
         { speechText: 'קִפְצוּ פַּעֲמַיִם וְאַחַר כָּךְ שִׁבוּ עַל הַכִּסֵּא.', text: 'הוראה בת 2 שלבים: "קפצו פעמיים ואחר כך שבו על הכיסא"' },

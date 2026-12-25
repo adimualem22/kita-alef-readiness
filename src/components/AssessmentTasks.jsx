@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { MOTOR_OBSERVATION, SCALE } from '../data/assessmentData.js';
 import { LETTERS, letterByCh, letterSpeech } from '../data/vocab.js';
 import AlphabetVoice from './AlphabetVoice.jsx';
+import RoomGame from './RoomGame.jsx';
 import SayLetter from './SayLetter.jsx';
 import { recognitionSupported } from '../utils/speechRecognizer.js';
 import PhotoCapture from './PhotoCapture.jsx';
@@ -112,23 +113,27 @@ export function ParentOnlyTask({ task, onDone, canContinue }) {
   );
 }
 
+// Fills in the rating and note a solo game worked out, unless a parent has written their own.
+const autoPatch = (result, rating, note) => {
+  const auto = result?.data?.auto;
+  return {
+    data: { auto: { rating, note } },
+    ...(result?.rating == null || result.rating === auto?.rating ? { rating } : {}),
+    ...(!result?.note || result.note === auto?.note ? { note } : {}),
+  };
+};
+
 // The alphabet in order: the app listens, lights up what it hears and fills in the parent's rating and note.
 // Without a microphone, or when the parent prefers, it is the usual parent-led task.
 export function AlphabetTask({ task, result, onChange, onDone, canContinue }) {
   const [voice, setVoice] = useState(() => recognitionSupported() && result?.rating == null);
   const [why, setWhy] = useState('');
   const heard = ({ reached, missed, helped, heard: any }) => {
-    // The rating and note are only filled in when a parent has not written their own.
-    const auto = result?.data?.auto;
     if (any) {
       const own = helped.length ? LETTERS.findIndex((l) => l.ch === helped[0]) : reached; // before the first help
       const rating = !helped.length && reached >= LETTERS.length && missed.length <= 3 ? 'easy' : own - task.start >= 7 ? 'hint' : 'hard';
       const note = [own > task.start ? `נשמע לבד עד האות ${LETTERS[own - 1].ch}` : 'לא נשמע רצף לבד', helped.length && `נעזר באותיות ${helped.join(', ')}`, missed.length && `לא נשמעו בבירור: ${missed.join(', ')}`].filter(Boolean).join('. ');
-      onChange({
-        data: { auto: { rating, note } },
-        ...(result?.rating == null || result.rating === auto?.rating ? { rating } : {}),
-        ...(!result?.note || result.note === auto?.note ? { note } : {}),
-      });
+      onChange(autoPatch(result, rating, note));
     }
     onDone();
   };
@@ -137,6 +142,24 @@ export function AlphabetTask({ task, result, onChange, onDone, canContinue }) {
     <>
       {why && <div className="mb-3 rounded-2xl bg-sun-100 p-3 text-right text-sm font-bold text-navy-700">ℹ️ להורה: {why}</div>}
       {recognitionSupported() && <button type="button" onClick={() => { tapSound(); setWhy(''); setVoice(true); }} className="tap mx-auto mb-4 block rounded-2xl bg-sun-500 px-6 py-3 text-lg font-bold text-white shadow-md">🎤 אומרים לאפליקציה</button>}
+      <ParentOnlyTask task={task} canContinue={canContinue} onDone={onDone} />
+    </>
+  );
+}
+
+// Spoken instructions of 2–3 steps: a game the app checks by itself, or the same thing in the real room with a parent.
+export function RoomTask({ task, result, onChange, onDone, canContinue }) {
+  const [game, setGame] = useState(() => result?.rating == null);
+  const played = (rounds) => {
+    const avg = rounds.reduce((n, r) => n + r.score, 0) / rounds.length;
+    const alone = (k) => { const of = rounds.filter((r) => r.steps === k); return `${k} שלבים: ${of.filter((r) => r.score === 1).length} מתוך ${of.length} בשמיעה ראשונה`; };
+    onChange(autoPatch(result, avg >= 0.85 ? 'easy' : avg >= 0.4 ? 'hint' : 'hard', `במשחק על המסך. ${alone(2)}. ${alone(3)}`));
+    onDone();
+  };
+  if (game) return <RoomGame version={task.version} onDone={played} onManual={() => setGame(false)} />;
+  return (
+    <>
+      <button type="button" onClick={() => { tapSound(); setGame(true); }} className="tap mx-auto mb-4 block rounded-2xl bg-sun-500 px-6 py-3 text-lg font-bold text-white shadow-md">🎮 משחקים על המסך</button>
       <ParentOnlyTask task={task} canContinue={canContinue} onDone={onDone} />
     </>
   );
