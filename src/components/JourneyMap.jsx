@@ -64,11 +64,12 @@ export default function JourneyMap({ tasks, isDone, from, target, profile, onArr
   const [left, setLeft] = useState(true);
   const [hop, setHop] = useState(null);
   const posRef = useRef(from ?? target);
-  const raf = useRef(0); const heroRef = useRef(null);
+  const raf = useRef(0); const auto = useRef(0); const heroRef = useRef(null);
 
   const follow = (behavior) => heroRef.current?.scrollIntoView({ block: 'center', behavior });
   const walkTo = (to, done) => {
     cancelAnimationFrame(raf.current);
+    clearTimeout(auto.current); // a tap right after the map opens wins over the walk to the next stop
     const start = posRef.current; const dist = Math.abs(to - start);
     if (dist < 0.01 || reduced()) { posRef.current = to; setPos(to); setWalking(false); done?.(); requestAnimationFrame(() => follow('auto')); return; }
     const ms = Math.min(3200, 700 + dist * 650); const t0 = performance.now();
@@ -87,8 +88,8 @@ export default function JourneyMap({ tasks, isDone, from, target, profile, onArr
 
   useEffect(() => {
     follow('auto');
-    const t = setTimeout(() => walkTo(target, () => onArrive?.(target)), 500);
-    return () => { clearTimeout(t); cancelAnimationFrame(raf.current); };
+    auto.current = setTimeout(() => walkTo(target, () => onArrive?.(target)), 500);
+    return () => { clearTimeout(auto.current); cancelAnimationFrame(raf.current); };
   }, [target, stops]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const here = pointAt(stops, pos);
