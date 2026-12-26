@@ -65,17 +65,6 @@ button { font-family: inherit; }
 .animal-try { animation: tilt 0.9s ease-in-out; }
 .animal-run { animation: dash 0.25s linear infinite; }
 
-/* The drawn hero: legs and arms swing while walking */
-.hero-leg, .hero-arm { transform-box: fill-box; transform-origin: 50% 0; }
-.hero-tail { transform-box: fill-box; transform-origin: 0 100%; animation: tail 1.6s ease-in-out infinite; }
-.hero-eyes { transform-box: fill-box; transform-origin: center; animation: blink 4s infinite; }
-@keyframes tail { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(12deg); } }
-@keyframes blink { 0%, 95%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
-@keyframes swing { 0%, 100% { transform: rotate(28deg); } 50% { transform: rotate(-28deg); } }
-@keyframes stride { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-5px) rotate(2deg); } }
-.hero-walk, .animal-run.hero { animation: stride 0.36s ease-in-out infinite; }
-.hero-walk .hero-leg-a, .hero-walk .hero-arm-b, .animal-run .hero-leg-a, .animal-run .hero-arm-b { animation: swing 0.72s ease-in-out infinite; }
-.hero-walk .hero-leg-b, .hero-walk .hero-arm-a, .animal-run .hero-leg-b, .animal-run .hero-arm-a { animation: swing 0.72s ease-in-out -0.36s infinite; }
 @media (prefers-reduced-motion: reduce) { .hero, .hero * { animation: none !important; } }
 
 /* Painted characters (picture strips) */
@@ -140,3 +129,6 @@ button { font-family: inherit; }
 .journey { container-type: inline-size; }
 .journey-sign { left: 28%; width: 45%; top: 24%; height: 20%; font-size: 17px; font-size: 4.5cqw; }
 .journey-icon { top: 34%; height: 38%; font-size: 26px; font-size: 7.4cqw; line-height: 1; }
+.dino-listen { transform-origin: 50% 100%; animation: dino-listen 2.4s ease-in-out infinite; }
+@keyframes dino-listen { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(3deg); } }
+@media (prefers-reduced-motion: reduce) { .dino-listen { animation: none; } }

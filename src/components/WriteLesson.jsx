@@ -9,7 +9,7 @@ import { softTry, sparkle, tapSound } from '../utils/sfx.js';
 import { useApp } from '../context/AppContext.jsx';
 import river from '../assets/dino/river.webp';
 import ScriptBox from './ScriptBox.jsx';
-import Painted, { POSE } from './Painted.jsx';
+import Painted, { Guide } from './Painted.jsx';
 import Valley, { hostOf } from './Valley.jsx';
 
 const d = (line) => line.map((p, i) => `${i ? 'L' : 'M'}${p[0]} ${p[1]}`).join(' ');
@@ -206,7 +206,7 @@ export default function WriteLesson({ letters, start = 0, onStep, onDone, onExit
       <Pad key={step} ch={ch} level={level} help={help} ink={ink} setInk={draw} locked={right} onLift={lift} />
       {trip && (
         <div ref={actor} className="valley-host pointer-events-none absolute z-[25]" style={{ transformOrigin: '50% 100%' }}>
-          <div className="h-full w-full"><div className={`h-full w-full ${trip === 'there' ? 'baby-hop' : ''}`}><Painted strip={hostOf(profile)} frame={trip === 'there' ? POSE.cheer : POSE.jump} /></div></div>
+          <div className="h-full w-full"><div className={`h-full w-full ${trip === 'there' ? 'baby-hop' : ''}`}><Guide id={hostOf(profile)} pose={trip === 'there' ? 'cheer' : 'jump'} /></div></div>
         </div>
       )}
       <div dir="rtl" className="river-title pointer-events-none absolute z-30 flex flex-col items-center text-center">

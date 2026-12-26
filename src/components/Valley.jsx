@@ -2,10 +2,10 @@ import React from 'react';
 import { useApp } from '../context/AppContext.jsx';
 import { tapSound } from '../utils/sfx.js';
 import valley from '../assets/dino/valley.webp';
-import Painted, { isPainted, POSE } from './Painted.jsx';
+import { DINOS, Guide } from './Painted.jsx';
 
 export const VALLEY_SRC = valley;
-export const hostOf = (profile) => (isPainted(profile?.character) ? profile.character : 'trex');
+export const hostOf = (profile) => (DINOS.includes(profile?.character) ? profile.character : 'trex');
 
 // Full-screen painted dinosaur valley. Everything inside is placed with --s, the height of the picture, so it stays
 // on the nest on every screen. `life` (0–1) is how much colour has returned to the valley.
@@ -22,7 +22,7 @@ export default function Valley({ picture = valley, className = '', life = 1, rim
       {children}
       {pose && <div className={`valley-host absolute z-[25] ${arriving ? 'valley-arrive' : ''}`}>
         <div className={`h-full w-full ${pose === 'cheer' ? 'baby-hop' : pose === 'walk' ? 'waddle-bob' : 'breathe'}`}>
-          <Painted strip={hostOf(profile)} frame={POSE[pose]} className={pose === 'walk' ? 'waddle' : ''} />
+          <Guide id={hostOf(profile)} pose={pose} />
         </div>
       </div>}
       <div className="absolute inset-x-3 top-3 z-40 flex items-center justify-between">

@@ -1,18 +1,15 @@
-// Animal companions and the "lands" of the journey. `nameN` / `landN` carry niqqud for speech.
+// The dinosaurs a child can choose and the "lands" of the journey. `nameN` / `landN` carry niqqud for speech.
 export const CHARACTERS = [
-  { id: 'trex', emoji: '🦖', name: 'דינוזאור', nameN: 'הַדִּינוֹזָאוּר' },
-  { id: 'lion', emoji: '🦁', name: 'אריה', nameN: 'הָאַרְיֵה' },
-  { id: 'elephant', emoji: '🐘', name: 'פיל', nameN: 'הַפִּיל' },
-  { id: 'monkey', emoji: '🐒', name: 'קוף', nameN: 'הַקּוֹף' },
-  { id: 'rabbit', emoji: '🐰', name: 'ארנב', nameN: 'הָאַרְנָב' },
-  { id: 'bear', emoji: '🐻', name: 'דוב', nameN: 'הַדֹּב' },
-  { id: 'cat', emoji: '🐱', name: 'חתול', nameN: 'הֶחָתוּל' },
-  { id: 'dog', emoji: '🐶', name: 'כלב', nameN: 'הַכֶּלֶב' },
-  { id: 'penguin', emoji: '🐧', name: 'פינגווין', nameN: 'הַפִּינְגְוִין' },
-  { id: 'owl', emoji: '🦉', name: 'ינשוף', nameN: 'הַיַּנְשׁוּף' },
-  { id: 'turtle', emoji: '🐢', name: 'צב', nameN: 'הַצָּב' },
+  { id: 'trex', name: 'טי־רקס', nameN: 'הַטִּי רֶקְס' },
+  { id: 'tricera', name: 'טריצרטופס', nameN: 'הַטְּרִיצֶרָטוֹפְּס' },
+  { id: 'brachio', name: 'ברכיוזאור', nameN: 'הַבְּרַכְיוֹזָאוּר' },
+  { id: 'stego', name: 'סטגוזאור', nameN: 'הַסְּטֵגוֹזָאוּר' },
+  { id: 'ptero', name: 'פטרוזאור', nameN: 'הַפְּטֵרוֹזָאוּר' },
+  { id: 'ankylo', name: 'אנקילוזאור', nameN: 'הָאַנְקִילוֹזָאוּר' },
+  { id: 'hadro', name: 'הדרוזאור', nameN: 'הַהַדְרוֹזָאוּר' },
 ];
-export const getCharacter = (id) => CHARACTERS.find((c) => c.id === id) || CHARACTERS.find((c) => c.id === 'lion');
+export const isCharacter = (id) => CHARACTERS.some((c) => c.id === id);
+export const getCharacter = (id) => CHARACTERS.find((c) => c.id === id) || CHARACTERS[0];
 
 export const LANDS = {
   literacy: { name: 'יער האותיות', icon: '🌲', landN: 'יַעַר הָאוֹתִיּוֹת', bg: 'from-emerald-100 to-emerald-50' },

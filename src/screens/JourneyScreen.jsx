@@ -10,7 +10,7 @@ import CharacterPicker from '../components/CharacterPicker.jsx';
 import Collection from '../components/Collection.jsx';
 import JourneyMap from '../components/JourneyMap.jsx';
 import RewardWatcher from '../components/RewardWatcher.jsx';
-import { getCharacter } from '../data/characters.js';
+import { getCharacter, isCharacter } from '../data/characters.js';
 import StickerCelebration from '../components/StickerCelebration.jsx';
 import { totalStars, streakDays } from '../utils/rewards.js';
 
@@ -39,13 +39,15 @@ export default function JourneyScreen({ goParent, goAlbum }) {
   const streak = streakDays(logs);
   const allDone = active && doneCount === tasks.length;
 
-  useBack(picking && !!profile?.character, () => setPicking(false));
+  useBack(picking && isCharacter(profile?.character), () => setPicking(false));
   useBack(collection, () => setCollection(false));
   useBack(finished, () => setFinished(false));
   useBack(confirmReset, () => setConfirmReset(false), 3);
 
-  if (!profile?.character || picking) {
-    return <CharacterPicker current={profile?.character} onCancel={profile?.character ? () => setPicking(false) : null}
+  // Profiles from before the dinosaurs hold an animal that is gone: the child chooses again.
+  const chosen = isCharacter(profile?.character);
+  if (!chosen || picking) {
+    return <CharacterPicker current={profile?.character} onCancel={chosen ? () => setPicking(false) : null}
       onChoose={async (id) => { await saveProfile({ ...profile, character: id }); setPicking(false); }} />;
   }
   if (collection) return <Collection onClose={() => setCollection(false)} onChangeAnimal={() => { setCollection(false); setPicking(true); }} />;

@@ -9,7 +9,7 @@ import { tapSound, sparkle } from '../utils/sfx.js';
 const W = 360;
 const TILE = W * (1470 / 900); // height of one meadow picture
 // Every land lies in its own light.
-const LIGHT = { literacy: 'rgba(120,200,90,0)', math: 'rgba(70,95,215,.26)', motor: 'rgba(0,170,190,.26)', emotional: 'rgba(255,80,150,.24)', social: 'rgba(255,165,0,.28)' };
+const LIGHT = { literacy: 'rgba(120,200,90,0)', math: 'rgba(70,110,235,.19)', motor: 'rgba(0,170,190,.26)', emotional: 'rgba(255,80,150,.24)', social: 'rgba(255,165,0,.28)' };
 const PROP = { literacy: [1, 104], math: [0, 128], motor: [1, 92], emotional: [1, 92], social: [0, 104] };
 const GATE = [232, 206]; // the sign hangs in the middle of the gate
 
@@ -119,7 +119,7 @@ export default function JourneyMap({ tasks, isDone, from, target, profile, onArr
         if (Math.abs(s.x - W / 2) < 45) return null;
         const side = s.x > W / 2 ? -1 : 1; const [frame, w] = PROP[s.area];
         // On the free side of the trail: a volcano or a nest, and in between a baby dinosaur that hops when it is tapped.
-        if (i % 2) return <div key={`p${i}`} aria-hidden className="absolute" style={box(W / 2 + side * 112, s.y - w * 0.62, w, w * (300 / 320))}><Painted strip="props" frame={frame} /></div>;
+        if (i % 2) return <div key={`p${i}`} aria-hidden className="absolute" style={box(W / 2 + side * 112, s.y - w * 0.5, w, w * (300 / 320))}><Painted strip="props" frame={frame} /></div>;
         return (
           <button key={`c${i}`} type="button" tabIndex={-1} aria-hidden onClick={() => { sparkle(); setHop(i); setTimeout(() => setHop(null), 1800); }} className="absolute z-[2]" style={box(W / 2 + side * 118, s.y - 26, 64, 64)}>
             <div className={`h-full w-full ${hop === i ? 'baby-hop' : 'breathe'}`} style={{ animationDelay: hop === i ? '0s' : `${i * -0.37}s` }}><Painted strip="babies" frame={(i / 2) % 6 | 0} style={{ transform: side > 0 ? 'scaleX(-1)' : undefined }} /></div>
