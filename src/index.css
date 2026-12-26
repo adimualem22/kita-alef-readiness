@@ -116,3 +116,22 @@ button { font-family: inherit; }
 @media (prefers-reduced-motion: reduce) { .waddle-bob, .breathe, .baby-hop, .valley-arrive { animation: none; } }
 .egg-glow { animation: egg-glow 1.1s ease-in-out infinite; }
 @keyframes egg-glow { 0%, 100% { filter: drop-shadow(0 0 2px #ffd34d); } 50% { filter: drop-shadow(0 0 16px #ffd34d) brightness(1.08); transform: scale(1.05); } }
+
+/* The river: --dy pushes the picture down so the water stays in the middle of a wide screen. */
+.river { --dy: min(calc(var(--s) - var(--h)), calc(var(--s) * 0.14)); --pad: min(calc(var(--s) * 0.44), 96vw); }
+.river .valley-pic { bottom: calc(var(--dy) * -1); }
+.river .valley-host { pointer-events: none; width: calc(var(--h) * 0.18); height: calc(var(--h) * 0.18); }
+.river-pad { width: var(--pad); height: var(--pad); left: calc(50% - var(--pad) / 2); bottom: calc(var(--s) * 0.24 - var(--dy)); }
+.river-title { left: 0.75rem; right: 0.75rem; top: 4.9rem; }
+.river-title > [role=note] { margin-bottom: 0.4rem; padding: 0.4rem 0.75rem; }
+.river-title > [role=note] > :first-child { display: none; }
+.river-title > [role=note] > :last-child { font-size: 0.95rem; line-height: 1.4; }
+.river-tools { right: 0.75rem; bottom: 4.8rem; }
+@media (orientation: landscape) {
+  .river { --dy: calc(var(--s) * 0.2); }
+  .river .valley-host { left: 11vw; width: calc(var(--s) * 0.18); height: calc(var(--s) * 0.18); }
+  .river-title { left: auto; right: 2vw; top: 5rem; width: 30vw; }
+  .river-tools { right: 2vw; bottom: 0.75rem; width: 30vw; }
+}
+@keyframes stone-pop { from { transform: translateY(35%) scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
+.stone-pop { animation: stone-pop 0.22s ease-out both; }
