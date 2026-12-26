@@ -25,7 +25,7 @@ export default function LettersScreen({ write = false, onClose }) {
         {group ? (
           <>
             <PathStrip step={step} total={group.length * (write ? 3 : 2)} area="literacy" />
-            <Lesson key={group[0]} letters={group} onStep={setStep} onDone={() => { successChime(); setGroup(null); setStep(0); }} />
+            <Lesson key={group[0]} onExit={back} letters={group} onStep={setStep} onDone={() => { successChime(); setGroup(null); setStep(0); }} />
           </>
         ) : (
           <div className="flex flex-col gap-3">

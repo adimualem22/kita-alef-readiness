@@ -49,6 +49,7 @@ export default function AssessmentRunner({ runId, startIndex, onExit }) {
 
   // Every finished stop goes back to the map, so the child sees the animal walk to the next place.
   const next = () => { stop(); setCursor(taskIndex + 1 < tasks.length ? taskIndex + 1 : 0, 0); onExit(); };
+  const skip = () => { updateResult({ skipped: true, done: true }); next(); };
   const complete = () => { emitCompanion('cheer'); successChime(); sparkle(); updateResult({ done: true }); };
 
   const onItemDone = (res) => {
@@ -98,7 +99,7 @@ export default function AssessmentRunner({ runId, startIndex, onExit }) {
     }
     if (lesson) {
       const Lesson = task.kind === 'learn' ? LetterLesson : WriteLesson;
-      return <Lesson letters={task.letters} start={startStep} onDone={() => { complete(); next(); }}
+      return <Lesson onExit={() => { stop(); onExit(); }} onSkip={skip} letters={task.letters} start={startStep} onDone={() => { complete(); next(); }}
         onStep={(step) => { setLessonStep(step); updateResult({ data: { step } }); }} />;
     }
     if (task.kind === 'letterBoard') return <LetterBoardTask task={task} result={result} onChange={updateResult} onDone={() => { complete(); next(); }} />;
@@ -128,7 +129,7 @@ export default function AssessmentRunner({ runId, startIndex, onExit }) {
         <div className="flex items-center gap-2">
           <button type="button" onClick={() => { stop(); onExit(); }} className="tap rounded-xl bg-white px-3 py-2 text-sm font-bold text-navy-700 shadow">🏠 חזרה להתחלה</button>
           <button type="button" onClick={() => { stop(); onExit(); }} className="tap flex-1 rounded-xl bg-white px-2 py-2 text-xs font-bold text-navy-700 shadow">⏸ שמור וצא להפסקה</button>
-          <button type="button" onClick={() => { updateResult({ skipped: true, done: true }); next(); }} className="tap rounded-xl bg-white px-3 py-2 text-xs font-bold text-slate-500 shadow">דלגו</button>
+          <button type="button" onClick={skip} className="tap rounded-xl bg-white px-3 py-2 text-xs font-bold text-slate-500 shadow">דלגו</button>
         </div>
         <div className="mt-1 text-center">
           <div className="truncate text-sm font-bold text-navy-700">{area.icon} {task.title}</div>

@@ -77,3 +77,15 @@ button { font-family: inherit; }
 .hero-walk .hero-leg-a, .hero-walk .hero-arm-b, .animal-run .hero-leg-a, .animal-run .hero-arm-b { animation: swing 0.72s ease-in-out infinite; }
 .hero-walk .hero-leg-b, .hero-walk .hero-arm-a, .animal-run .hero-leg-b, .animal-run .hero-arm-a { animation: swing 0.72s ease-in-out -0.36s infinite; }
 @media (prefers-reduced-motion: reduce) { .hero, .hero * { animation: none !important; } }
+
+/* Forest run: --u is the size of the animal, --stop the gap between the screen edge and a stone it stops at. */
+.forest { --vh: 1vh; --u: min(25vh, 40vw); --left: 3vw; --stop: calc(var(--left) + var(--u) * 1.02); direction: ltr; }
+@supports (height: 1dvh) { .forest { --vh: 1dvh; --u: min(25dvh, 40vw); } }
+@media (orientation: landscape) { .forest { --u: 34vh; --left: 8vw; } }
+@keyframes gallop { 0% { background-position-x: 0%; } 25% { background-position-x: 14.2857%; } 50% { background-position-x: 28.5714%; } 75%, 100% { background-position-x: 42.8571%; } }
+.gallop { animation: gallop 0.44s step-end infinite; }
+@keyframes leap { 0%, 100% { transform: translateY(0) rotate(0); } 15% { transform: translateY(-20%) rotate(-10deg); } 45% { transform: translateY(-105%) rotate(0); } 75% { transform: translateY(-45%) rotate(8deg); } }
+.leap { animation: leap 1s ease-in-out both; }
+@keyframes into-gate { 60% { transform: translateX(75%) scale(0.9); opacity: 1; } 100% { transform: translateX(110%) scale(0.35); opacity: 0; } }
+.into-gate { animation: into-gate 1.3s ease-in both; }
+@media (max-height: 700px) { .forest-ask > div:last-child > button { width: 4.5rem; height: 4.5rem; font-size: 2.4rem; } }
