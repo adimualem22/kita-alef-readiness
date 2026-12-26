@@ -139,6 +139,18 @@ button { font-family: inherit; }
 .basket-front { clip-path: polygon(0 52%, 9% 58%, 22% 66%, 50% 72%, 78% 66%, 91% 58%, 100% 52%, 100% 100%, 0 100%); }
 @media (orientation: landscape) { .cave { --s: calc(var(--h) * 1.5); --mid: 38%; } }
 
+/* Rhymes: three talking eggs above the nest, --e wide each, always inside a narrow screen. */
+.rhyme { --e: min(calc(var(--s) * 0.155), 31vw); }
+.rhyme-egg { width: var(--e); height: calc(var(--e) * 1.284); }
+.rhyme-say { left: 1rem; right: 1rem; top: 5rem; }
+.rhyme-pic { width: 5rem; height: 5rem; flex-shrink: 0; }
+@media (orientation: landscape) {
+  .rhyme { --e: min(calc(var(--s) * 0.155), 13vw); }
+  .rhyme .river-title { width: 26vw; }
+  .rhyme-pic { width: 3.5rem; height: 3.5rem; }
+  .rhyme-say { left: auto; right: 2vw; top: 3.6rem; width: 38vw; max-height: calc(var(--h) - 4rem); overflow-y: auto; }
+}
+
 /* The journey map: sizes follow the width of the map. The letter stands on the top of the stone platform. */
 .journey { container-type: inline-size; }
 .journey-sign { left: 28%; width: 45%; top: 24%; height: 20%; font-size: 17px; font-size: 4.5cqw; }

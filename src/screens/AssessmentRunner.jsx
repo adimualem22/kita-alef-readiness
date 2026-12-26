@@ -5,6 +5,7 @@ import { getAssessmentTasks, AREAS } from '../data/assessmentData.js';
 import ItemPlayer from '../components/ItemPlayer.jsx';
 import LetterLesson from '../components/LetterLesson.jsx';
 import WriteLesson from '../components/WriteLesson.jsx';
+import RhymeNest from '../components/RhymeNest.jsx';
 import ParentBar from '../components/ParentBar.jsx';
 import ParentGate from '../components/ParentGate.jsx';
 import PathStrip from '../components/PathStrip.jsx';
@@ -42,6 +43,7 @@ export default function AssessmentRunner({ runId, startIndex, onExit }) {
       && !resumeAt(t);
   };
   const [showLand, setShowLand] = useState(() => needsLand(taskIndex));
+  const [replay] = useState(!!result.done); // playing a finished stop again changes no results
   const [itemIndex, setItemIndex] = useState(() => (result.done ? 0 : resumeAt(task)));
 
   const setCursor = (ti, ii) => patchRun(run.id, (r) => ({ ...r, cursor: { taskIndex: ti, taskId: tasks[ti].id, itemIndex: ii } }));
@@ -52,7 +54,7 @@ export default function AssessmentRunner({ runId, startIndex, onExit }) {
   const skip = () => { updateResult({ skipped: true, done: true }); next(); };
   const complete = () => { emitCompanion('cheer'); successChime(); sparkle(); updateResult({ done: true }); };
 
-  const onItemDone = (res) => {
+  const onItemDone = (res, itemIndex) => {
     const items = [...(result.items || [])];
     items[itemIndex] = { auto: res.auto, attempts: res.attempts };
     const last = itemIndex >= task.items.length - 1;
@@ -79,6 +81,9 @@ export default function AssessmentRunner({ runId, startIndex, onExit }) {
     if (landCard) return <LandCard key={task.area} area={task.area} onGo={() => setShowLand(false)} />;
     if (intro) return <IntroCard key={task.id} intro={intro} onStart={() => setShowIntro(false)} />;
     if (task.kind === 'items') {
+      if (task.skill === 'rhyme') {
+        return <RhymeNest items={task.items} start={itemIndex} onItem={replay ? undefined : onItemDone} onDone={next} onSkip={replay ? next : skip} onExit={() => { stop(); onExit(); }} />;
+      }
       if (result.done) {
         return (
           <div className="flex flex-col items-center gap-4 py-8 text-center">
@@ -93,7 +98,7 @@ export default function AssessmentRunner({ runId, startIndex, onExit }) {
       return (
         <>
           <ParentScript text={itemIndex === 0 ? task.parentScript : null} />
-          <ItemPlayer key={item.id} item={item} mode="assessment" onDone={onItemDone} />
+          <ItemPlayer key={item.id} item={item} mode="assessment" onDone={(res) => onItemDone(res, itemIndex)} />
         </>
       );
     }

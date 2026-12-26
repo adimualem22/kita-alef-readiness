@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { INTRO_TITLE, INTRO_START } from '../data/introData.js';
 import { ShapeSvg } from './Visual.jsx';
+import { WordPicture } from './Painted.jsx';
 import ScriptBox from './ScriptBox.jsx';
 import ReadAgainButton from './ReadAgainButton.jsx';
 import { useHebrewTTS } from '../hooks/useHebrewTTS.js';
@@ -48,6 +49,7 @@ function PaperExample({ type }) {
 function Example({ ex }) {
   return (
     <div className="flex flex-col items-center gap-2 text-center">
+      {ex.words && <div className="flex items-center gap-3 text-4xl">{ex.words.map((x, i) => <React.Fragment key={x}>{i > 0 && '↔'}<div className="h-24 w-24"><WordPicture label={x} /></div></React.Fragment>)}</div>}
       {ex.emoji && <div className="text-5xl leading-tight">{ex.emoji}</div>}
       {ex.shapes && (
         <div className="flex items-center justify-center gap-2">
