@@ -71,6 +71,12 @@ button { font-family: inherit; }
 .painted { background-repeat: no-repeat; }
 @keyframes waddle { 0%, 100% { background-position-x: 0%; } 50% { background-position-x: 14.2857%; } }
 .waddle { animation: waddle 0.5s step-end infinite; }
+.stroll { animation: stroll 0.64s step-end infinite; }
+@keyframes stroll { 0%, 100% { background-position-x: 0%; } 25% { background-position-x: 28.5714%; } 50% { background-position-x: 42.8571%; } 75% { background-position-x: 14.2857%; } }
+.flap { animation: flap 0.48s step-end infinite; }
+@keyframes flap { 0%, 100% { background-position-x: 0%; } 25% { background-position-x: 14.2857%; } 50% { background-position-x: 28.5714%; } 75% { background-position-x: 42.8571%; } }
+.fly-bob { animation: fly-bob 0.96s ease-in-out infinite; }
+@keyframes fly-bob { 0%, 100% { transform: translateY(-10%); } 50% { transform: translateY(-20%); } }
 @keyframes waddle-bob { 0%, 100% { transform: translateY(0) rotate(-2.5deg); } 50% { transform: translateY(-4%) rotate(2.5deg); } }
 .waddle-bob { animation: waddle-bob 0.5s ease-in-out infinite; }
 @keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.02, 0.975); } }
@@ -131,4 +137,4 @@ button { font-family: inherit; }
 .journey-icon { top: 34%; height: 38%; font-size: 26px; font-size: 7.4cqw; line-height: 1; }
 .dino-listen { transform-origin: 50% 100%; animation: dino-listen 2.4s ease-in-out infinite; }
 @keyframes dino-listen { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(3deg); } }
-@media (prefers-reduced-motion: reduce) { .dino-listen { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .dino-listen, .waddle, .stroll, .flap, .fly-bob { animation: none; } }

@@ -5,8 +5,9 @@ import { getPrefs } from '../utils/prefs.js';
 import { onCompanion } from '../utils/companion.js';
 import { saveLetter } from '../utils/letterProgress.js';
 import { sparkle, successChime, tapSound } from '../utils/sfx.js';
-import Painted, { PAINTED_SRC } from './Painted.jsx';
-import Valley, { VALLEY_SRC } from './Valley.jsx';
+import { useApp } from '../context/AppContext.jsx';
+import Painted, { paintedSrc } from './Painted.jsx';
+import Valley, { VALLEY_SRC, hostOf } from './Valley.jsx';
 import SayLetter from './SayLetter.jsx';
 import ScriptBox from './ScriptBox.jsx';
 
@@ -20,6 +21,7 @@ const ready = (src) => new Promise((ok) => { const im = new Image(); im.onload =
 // Meeting letters as hatching eggs: an egg with a letter rises from the nest, the child says the letter, the egg
 // cracks and a baby dinosaur comes out. With each baby the valley gets its colours back.
 export default function EggNest({ letters, start = 0, onStep, onDone, onExit, onSkip }) {
+  const { profile } = useApp();
   const { speak, stop } = useHebrewTTS();
   const [i, setI] = useState(start);
   const [phase, setPhase] = useState('arrive'); // arrive | rise | card | crack | open | settle | party
@@ -53,7 +55,7 @@ export default function EggNest({ letters, start = 0, onStep, onDone, onExit, on
   useEffect(() => {
     alive.current = true;
     // The guide walks in once the pictures are here (or after 5 seconds on a slow connection).
-    Promise.race([Promise.all([VALLEY_SRC, ...PAINTED_SRC].map(ready)), new Promise((ok) => setTimeout(ok, 5000))]).then(() => later(() => rise(start), 1700));
+    Promise.race([Promise.all([VALLEY_SRC, ...paintedSrc(hostOf(profile))].map(ready)), new Promise((ok) => setTimeout(ok, 5000))]).then(() => later(() => rise(start), 1700));
     const off = onCompanion((kind) => { if (kind === 'try') setWobble((w) => w + 1); });
     return () => { alive.current = false; timers.current.forEach(clearTimeout); off(); stop(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps

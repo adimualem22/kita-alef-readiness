@@ -2,7 +2,7 @@ import React from 'react';
 import { useApp } from '../context/AppContext.jsx';
 import { tapSound } from '../utils/sfx.js';
 import valley from '../assets/dino/valley.webp';
-import { DINOS, Guide } from './Painted.jsx';
+import { bobOf, DINOS, Guide } from './Painted.jsx';
 
 export const VALLEY_SRC = valley;
 export const hostOf = (profile) => (DINOS.includes(profile?.character) ? profile.character : 'trex');
@@ -21,7 +21,7 @@ export default function Valley({ picture = valley, className = '', life = 1, rim
       {rim && <img src={valley} alt="" draggable="false" className="valley-pic valley-rim absolute bottom-0 left-1/2 z-[5] max-w-none -translate-x-1/2" style={tint} />}
       {children}
       {pose && <div className={`valley-host absolute z-[25] ${arriving ? 'valley-arrive' : ''}`}>
-        <div className={`h-full w-full ${pose === 'cheer' ? 'baby-hop' : pose === 'walk' ? 'waddle-bob' : 'breathe'}`}>
+        <div className={`h-full w-full ${pose === 'cheer' ? 'baby-hop' : pose === 'walk' ? bobOf(hostOf(profile)) : 'breathe'}`}>
           <Guide id={hostOf(profile)} pose={pose} />
         </div>
       </div>}
