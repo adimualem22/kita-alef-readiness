@@ -4,7 +4,7 @@ export const CHARACTERS = [
   { id: 'tricera', name: 'טריצרטופס', nameN: 'הַטְּרִיצֶרָטוֹפְּס' },
   { id: 'brachio', name: 'ברכיוזאור', nameN: 'הַבְּרַכְיוֹזָאוּר' },
   { id: 'stego', name: 'סטגוזאור', nameN: 'הַסְּטֵגוֹזָאוּר' },
-  { id: 'ptero', name: 'פטרוזאור', nameN: 'הַפְּטֵרוֹזָאוּר' },
+  { id: 'ptero', name: 'פטרודקטיל', nameN: 'הַפְּטֵרוֹדַקְטִיל' },
   { id: 'ankylo', name: 'אנקילוזאור', nameN: 'הָאַנְקִילוֹזָאוּר' },
   { id: 'hadro', name: 'הדרוזאור', nameN: 'הַהַדְרוֹזָאוּר' },
 ];
