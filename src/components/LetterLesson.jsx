@@ -1,15 +1,17 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { letterByCh, letterSpeech, strip } from '../data/vocab.js';
 import { useHebrewTTS } from '../hooks/useHebrewTTS.js';
-import ForestRun from './ForestRun.jsx';
+import EggNest, { babyOf } from './EggNest.jsx';
+import Painted from './Painted.jsx';
+import Valley from './Valley.jsx';
 import ScriptBox from './ScriptBox.jsx';
 import { emitCompanion } from '../utils/companion.js';
 import { softTry, sparkle, tapSound } from '../utils/sfx.js';
 
 const shuffle = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
 
-// Teaches a small group of letters: first meet each one and say its name on a run through
-// the forest (the app listens and moves on when it hears it), then find each one among its
+// Teaches a small group of letters: first meet each one and say its name so that its egg
+// hatches (the app listens and moves on when it hears it), then find each one among its
 // friends. Teaching only: nothing here is scored.
 export default function LetterLesson({ letters, start = 0, onStep, onDone, onExit, onSkip }) {
   const { speak, speakAuto, stop } = useHebrewTTS();
@@ -38,24 +40,32 @@ export default function LetterLesson({ letters, start = 0, onStep, onDone, onExi
     speak(`זֹאת הָאוֹת ${letterByCh(c).name}. נְחַפֵּשׂ אֶת הָאוֹת ${l.name}`);
   };
 
-  if (meeting) return <ForestRun letters={letters} start={step} onStep={onStep} onDone={() => setStep(n)} onExit={onExit} onSkip={onSkip} />;
+  if (meeting) return <EggNest letters={letters} start={step} onStep={onStep} onDone={() => setStep(n)} onExit={onExit} onSkip={onSkip} />;
   return (
-    <div key={step} className="flex flex-col items-center gap-5 text-center">
-      <ScriptBox />
-      <h2 className="text-3xl font-extrabold text-navy-800">איפה האות {name}?</h2>
-      <button type="button" onClick={() => { tapSound(); speak(speech); }} className="tap rounded-full bg-sky-400 px-6 py-3 text-lg font-bold text-white">🔊 שומעים שוב</button>
-      <div className="grid w-full max-w-xs grid-cols-2 gap-4">
-        {quiz[step - n].options.map((c) => {
-          const glow = c === ch && (found || misses >= 2);
-          return (
-            <button key={c} type="button" onClick={() => pick(c)} aria-label={`אות ${strip(letterByCh(c).name)}`}
-              className={`tap flex h-32 items-center justify-center rounded-3xl border-4 text-7xl font-extrabold text-navy-800 shadow-md active:scale-95 ${glow ? 'pop border-mint-400 bg-mint-100' : 'border-transparent bg-white'} ${found && c !== ch ? 'opacity-40' : ''}`}>{c}</button>
-          );
-        })}
+    <Valley pose={found ? 'cheer' : 'listen'} letters={letters} lit={letters} onExit={() => { stop(); onExit(); }} onSkip={onSkip && (() => { stop(); onSkip(); })}>
+      <div key={step} dir="rtl" className="absolute inset-x-0 top-20 z-30 flex flex-col items-center gap-3 px-3 text-center landscape:top-16 landscape:gap-2">
+        <ScriptBox />
+        <div className="flex items-center gap-3 rounded-3xl bg-white/90 px-5 py-2 shadow-lg">
+          <h2 className="text-2xl font-extrabold text-navy-800">איפה האות {name}?</h2>
+          <button type="button" aria-label="שומעים שוב" onClick={() => { tapSound(); speak(speech); }} className="tap flex h-12 w-12 items-center justify-center rounded-full bg-sky-400 text-2xl text-white">🔊</button>
+        </div>
+        <div className="grid grid-cols-2 gap-x-5 gap-y-3 landscape:grid-cols-4">
+          {quiz[step - n].options.map((c) => {
+            const hit = c === ch && found;
+            return (
+              <button key={c} type="button" onClick={() => pick(c)} aria-label={`אות ${strip(letterByCh(c).name)}`} className="tap relative h-[min(20vh,11rem)] transition-opacity active:scale-95 landscape:h-[34vh]" style={{ aspectRatio: '320 / 411', opacity: found && !hit ? 0.45 : 1 }}>
+                <div className={`h-full w-full ${c === ch && !found && misses >= 2 ? 'egg-glow' : ''}`}><Painted strip="egg" frame={hit ? 3 : 0} /></div>
+                {hit
+                  ? <><div className="baby-pop absolute inset-x-0 bottom-[18%] aspect-square"><Painted strip="babies" frame={babyOf(c)} /></div><div className="egg-front absolute inset-0"><Painted strip="egg" frame={3} /></div><span className="absolute inset-x-0 bottom-[6%] text-4xl font-extrabold leading-none text-[#5a3517]">{c}</span></>
+                  : <span className="absolute inset-0 flex items-center justify-center pt-[8%] text-[min(11vh,6rem)] font-extrabold leading-none text-[#5a3517] landscape:text-[20vh]">{c}</span>}
+              </button>
+            );
+          })}
+        </div>
+        {found && (
+          <button type="button" onClick={() => { tapSound(); advance(); }} className="tap pop z-10 rounded-2xl bg-mint-400 landscape:fixed landscape:bottom-2 px-10 py-3 text-xl font-bold text-white shadow-lg active:scale-95">מצאנו! ממשיכים ➜</button>
+        )}
       </div>
-      {found && (
-        <button type="button" onClick={() => { tapSound(); advance(); }} className="tap pop rounded-2xl bg-mint-400 px-10 py-3 text-xl font-bold text-white shadow-md active:scale-95">{l.anchor.e} מצאנו! ממשיכים ➜</button>
-      )}
-    </div>
+    </Valley>
   );
 }

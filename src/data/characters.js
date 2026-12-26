@@ -1,5 +1,6 @@
 // Animal companions and the "lands" of the journey. `nameN` / `landN` carry niqqud for speech.
 export const CHARACTERS = [
+  { id: 'trex', emoji: '🦖', name: 'דינוזאור', nameN: 'הַדִּינוֹזָאוּר' },
   { id: 'lion', emoji: '🦁', name: 'אריה', nameN: 'הָאַרְיֵה' },
   { id: 'elephant', emoji: '🐘', name: 'פיל', nameN: 'הַפִּיל' },
   { id: 'monkey', emoji: '🐒', name: 'קוף', nameN: 'הַקּוֹף' },
@@ -11,7 +12,7 @@ export const CHARACTERS = [
   { id: 'owl', emoji: '🦉', name: 'ינשוף', nameN: 'הַיַּנְשׁוּף' },
   { id: 'turtle', emoji: '🐢', name: 'צב', nameN: 'הַצָּב' },
 ];
-export const getCharacter = (id) => CHARACTERS.find((c) => c.id === id) || CHARACTERS[0];
+export const getCharacter = (id) => CHARACTERS.find((c) => c.id === id) || CHARACTERS.find((c) => c.id === 'lion');
 
 export const LANDS = {
   literacy: { name: 'יער האותיות', icon: '🌲', landN: 'יַעַר הָאוֹתִיּוֹת', bg: 'from-emerald-100 to-emerald-50' },

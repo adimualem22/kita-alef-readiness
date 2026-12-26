@@ -1,9 +1,9 @@
 import React from 'react';
 import { REWARDS } from '../data/characters.js';
+import Painted, { isPainted, POSE } from './Painted.jsx';
 
 // The child's animal as a drawn character (head, body, backpack, arms and legs that really walk).
 const LOOK = {
-  lion: { fur: '#f7b84b', dark: '#d98a26', muzzle: '#ffe9c4', ears: 'round', mane: '#c96a2b', tail: 'tuft' },
   elephant: { fur: '#a9bcd6', dark: '#7f95b5', muzzle: '#a9bcd6', ears: 'huge', trunk: true, tail: 'thin' },
   monkey: { fur: '#a56d46', dark: '#7d4e30', muzzle: '#f3d2a8', ears: 'side', facePatch: true, tail: 'long' },
   rabbit: { fur: '#f7f3f0', dark: '#d8cdc6', muzzle: '#ffffff', ears: 'long', tail: 'puff' },
@@ -28,9 +28,26 @@ function Ears({ l }) {
   }
 }
 
+// Prizes on the painted animals: [left %, top %, size relative to the picture]. The scarf is already painted.
+const PAINTED_WEAR = { cap: [54, 6, 0.3], tophat: [54, 2, 0.34], crown: [54, 3, 0.28], headset: [53, 24, 0.44], shades: [57, 25, 0.32], bow: [58, 58, 0.18] };
+
+function PaintedHero({ id, acc, size, mood, walking, flip }) {
+  const wear = acc && PAINTED_WEAR[acc.id];
+  const frame = walking ? POSE.walk : mood === 'cheer' ? POSE.cheer : mood === 'try' ? POSE.listen : POSE.idle;
+  return (
+    <div aria-hidden className={`hero relative ${walking ? 'waddle-bob' : `animal-${mood}`}`} style={{ width: size * 1.2, height: size * 1.2 }}>
+      <div className="h-full w-full" style={{ transform: flip ? 'scaleX(-1)' : undefined }}>
+        <Painted strip={id} frame={frame} className={walking ? 'waddle' : ''} />
+        {wear && <span className="absolute -translate-x-1/2 -translate-y-1/2 leading-none" style={{ left: `${wear[0]}%`, top: `${wear[1]}%`, fontSize: size * 1.2 * wear[2] }}>{acc.emoji}</span>}
+      </div>
+    </div>
+  );
+}
+
 export default function Hero({ id = 'lion', accessory, size = 72, mood = 'idle', walking = false, flip = false }) {
-  const l = LOOK[id] || LOOK.lion;
+  const l = LOOK[id] || LOOK.bear;
   const acc = REWARDS.find((r) => r.id === accessory && r.kind === 'acc');
+  if (isPainted(id)) return <PaintedHero {...{ id, acc, size, mood, walking, flip }} />;
   const wear = acc && WEAR[acc.id];
   const feet = l.feet || l.dark;
   return (
@@ -38,7 +55,6 @@ export default function Hero({ id = 'lion', accessory, size = 72, mood = 'idle',
       className={`hero ${walking ? 'hero-walk' : `animal-${mood}`}`} style={{ overflow: 'visible' }}>
       <ellipse cx="50" cy="121" rx="25" ry="4" fill="rgba(36,30,68,.18)" />
       <g transform={flip ? 'translate(100 0) scale(-1 1)' : undefined}>
-        {l.tail === 'tuft' && <g className="hero-tail"><path d="M66 98 Q88 98 86 78" fill="none" stroke={l.fur} strokeWidth="5" strokeLinecap="round" /><circle cx="86" cy="76" r="6" fill={l.mane} /></g>}
         {l.tail === 'long' && <g className="hero-tail"><path d="M66 98 Q92 100 86 74" fill="none" stroke={l.fur} strokeWidth="6" strokeLinecap="round" /></g>}
         {l.tail === 'thin' && <path d="M67 96 Q80 98 80 106" fill="none" stroke={l.dark} strokeWidth="3" strokeLinecap="round" />}
         {l.tail === 'puff' && <circle cx="70" cy="100" r="7" fill={l.muzzle} />}
@@ -52,7 +68,6 @@ export default function Hero({ id = 'lion', accessory, size = 72, mood = 'idle',
         <ellipse cx="50" cy="91" rx="12.5" ry="15" fill={l.muzzle} />
         <path d="M37 73 V97 M63 73 V97" stroke="#5b63e6" strokeWidth="4" strokeLinecap="round" />
         {/* head */}
-        {l.mane && Array.from({ length: 12 }).map((_, i) => <circle key={i} cx={50 + 27 * Math.cos((i * Math.PI) / 6)} cy={44 + 26 * Math.sin((i * Math.PI) / 6)} r="10" fill={l.mane} />)}
         <Ears l={l} />
         <ellipse cx="50" cy="44" rx="28" ry="26" fill={l.fur} />
         {l.ears === 'floppy' && <><ellipse cx="24" cy="42" rx="8" ry="18" fill={l.dark} transform="rotate(12 24 42)" /><ellipse cx="76" cy="42" rx="8" ry="18" fill={l.dark} transform="rotate(-12 76 42)" /></>}
