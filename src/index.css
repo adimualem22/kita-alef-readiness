@@ -135,3 +135,8 @@ button { font-family: inherit; }
 }
 @keyframes stone-pop { from { transform: translateY(35%) scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
 .stone-pop { animation: stone-pop 0.22s ease-out both; }
+
+/* The journey map: sizes follow the width of the map. The letter stands on the top of the stone platform. */
+.journey { container-type: inline-size; }
+.journey-sign { left: 28%; width: 45%; top: 24%; height: 20%; font-size: 17px; font-size: 4.5cqw; }
+.journey-icon { top: 34%; height: 38%; font-size: 26px; font-size: 7.4cqw; line-height: 1; }

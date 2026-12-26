@@ -1,22 +1,28 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Hero from './Hero.jsx';
+import Painted from './Painted.jsx';
+import meadow from '../assets/dino/meadow.webp';
+import gate from '../assets/dino/gate.webp';
 import { LANDS } from '../data/characters.js';
 import { tapSound, sparkle } from '../utils/sfx.js';
 
 const W = 360;
-const GROUND = { literacy: '#bfe6ae', math: '#cfd8f2', motor: '#c3ecec', emotional: '#ffd6e3', social: '#ffe3b0' };
-const CRITTERS = { literacy: ['🦋', '🐿️', '🍄', '🦔'], math: ['🦅', '☁️', '🐐', '❄️'], motor: ['🐸', '🦆', '🐟', '🪷'], emotional: ['🐝', '🌷', '🐞', '🌸'], social: ['🎈', '🐈', '🌻', '⚽'] };
+const TILE = W * (1470 / 900); // height of one meadow picture
+// Every land lies in its own light.
+const LIGHT = { literacy: 'rgba(120,200,90,0)', math: 'rgba(70,95,215,.26)', motor: 'rgba(0,170,190,.26)', emotional: 'rgba(255,80,150,.24)', social: 'rgba(255,165,0,.28)' };
+const PROP = { literacy: [1, 104], math: [0, 128], motor: [1, 92], emotional: [1, 92], social: [0, 104] };
+const GATE = [232, 206]; // the sign hangs in the middle of the gate
 
 function layout(tasks) {
-  let y = 20; const stops = []; const lands = [];
+  let y = 14; const stops = []; const lands = [];
   tasks.forEach((t, i) => {
-    if (!i || tasks[i - 1].area !== t.area) { lands.push({ area: t.area, y }); y += 178; }
+    if (!i || tasks[i - 1].area !== t.area) { lands.push({ area: t.area, y }); y += 262; }
     stops.push({ x: W / 2 + 108 * Math.sin(i * 0.95 + 0.4), y, area: t.area });
     y += 96;
   });
-  y += 70;
+  y += 190;
   stops.push({ x: W / 2, y, school: true });
-  return { stops, lands, H: y + 110 };
+  return { stops, lands, H: y + 190 };
 }
 const segment = (a, b) => `M${a.x} ${a.y} C${a.x} ${a.y + (b.y - a.y) * 0.5} ${b.x} ${b.y - (b.y - a.y) * 0.5} ${b.x} ${b.y}`;
 // Position on the trail for a fractional stop index (same curve as `segment`).
@@ -29,12 +35,22 @@ function pointAt(stops, p) {
   return { x: a.x * (1 - w) + b.x * w, y: u * u * u * a.y + 3 * u * u * t * c1 + 3 * u * t * t * c1 + t * t * t * b.y };
 }
 
-const Tree = ({ x, y, s = 1 }) => <g transform={`translate(${x} ${y}) scale(${s})`}><ellipse cx="0" cy="3" rx="17" ry="4" fill="rgba(36,60,30,.15)" /><rect x="-4" y="-16" width="8" height="19" rx="3" fill="#8b5e3c" /><path d="M0 -70 L22 -34 H-22 Z" fill="#4f9d56" /><path d="M0 -52 L26 -12 H-26 Z" fill="#5fb065" /></g>;
-const Mountain = ({ x, y, s = 1 }) => <g transform={`translate(${x} ${y}) scale(${s})`}><path d="M-52 0 L0 -84 L52 0 Z" fill="#8f9fcb" /><path d="M0 -84 L52 0 H12 Z" fill="#7a8abb" /><path d="M-17 -56 L0 -84 L17 -56 L7 -62 L0 -53 L-8 -62 Z" fill="#fff" /></g>;
-const Pond = ({ x, y, s = 1 }) => <g transform={`translate(${x} ${y}) scale(${s})`}><ellipse rx="44" ry="20" fill="#69c3dd" /><path d="M-24 -4 q8 -6 16 0 t16 0 M-10 7 q8 -6 16 0 t16 0" stroke="#fff" strokeWidth="2.5" fill="none" strokeLinecap="round" opacity=".8" /></g>;
-const Flower = ({ x, y, s = 1 }) => <g transform={`translate(${x} ${y}) scale(${s})`}><path d="M0 0 V-32" stroke="#5fb065" strokeWidth="5" strokeLinecap="round" />{[0, 72, 144, 216, 288].map((d) => <circle key={d} cx={12 * Math.cos((d * Math.PI) / 180)} cy={-42 + 12 * Math.sin((d * Math.PI) / 180)} r="9" fill="#f77fa6" />)}<circle cy="-42" r="7" fill="#ffd35c" /></g>;
-const House = ({ x, y, s = 1 }) => <g transform={`translate(${x} ${y}) scale(${s})`}><rect x="-26" y="-38" width="52" height="38" rx="4" fill="#fff6e6" /><path d="M-34 -36 L0 -66 L34 -36 Z" fill="#e8663f" /><rect x="-7" y="-20" width="14" height="20" rx="3" fill="#8b5e3c" /><rect x="-21" y="-29" width="10" height="10" rx="2" fill="#8fd0ee" /><rect x="11" y="-29" width="10" height="10" rx="2" fill="#8fd0ee" /></g>;
-const PROP = { literacy: Tree, math: Mountain, motor: Pond, emotional: Flower, social: House };
+// Point on the trail at a given height (the trail only ever goes down).
+function xAt(stops, y) {
+  if (y <= stops[0].y) return stops[0].x;
+  let lo = 0; let hi = stops.length - 1;
+  for (let i = 0; i < 24; i += 1) { const mid = (lo + hi) / 2; if (pointAt(stops, mid).y < y) lo = mid; else hi = mid; }
+  return pointAt(stops, lo).x;
+}
+// A stepping stone every 21 units along the trail, but not under the stations.
+function trailStones(stops) {
+  const out = []; let last = stops[0];
+  for (let p = 0; p <= stops.length - 1; p += 0.02) {
+    const q = pointAt(stops, p);
+    if (Math.hypot(q.x - last.x, q.y - last.y) >= 21) { last = q; if (Math.min(...stops.map((s) => Math.hypot(s.x - q.x, (s.y - q.y) * 1.5))) > 40) out.push({ ...q, p }); }
+  }
+  return out;
+}
 
 const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -42,6 +58,7 @@ const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').ma
 // `from` = where it stood last time, `target` = the stop waiting for the child.
 export default function JourneyMap({ tasks, isDone, from, target, profile, onArrive, onOpen }) {
   const { stops, lands, H } = useMemo(() => layout(tasks), [tasks]);
+  const trail = useMemo(() => trailStones(stops), [stops]);
   const [pos, setPos] = useState(from ?? target);
   const [walking, setWalking] = useState(false);
   const [left, setLeft] = useState(true);
@@ -77,48 +94,59 @@ export default function JourneyMap({ tasks, isDone, from, target, profile, onArr
   const here = pointAt(stops, pos);
   const pct = (p) => ({ left: `${(p.x / W) * 100}%`, top: `${(p.y / H) * 100}%` });
   const last = stops.length - 1;
+  // Everything is placed in units of the drawing (360 wide), so the map scales as one picture.
+  const box = (x, y, w, h) => ({ left: `${((x - w / 2) / W) * 100}%`, top: `${(y / H) * 100}%`, width: `${(w / W) * 100}%`, height: `${(h / H) * 100}%` });
+  const gates = [...lands.map((l) => ({ key: l.area, y: l.y, icon: LANDS[l.area].icon, name: LANDS[l.area].name })), { key: 'school', y: stops[last].y - GATE[1] + 24, icon: '🎒', name: 'כיתה א׳' }]
+    .map((g) => ({ ...g, x: Math.max(128, Math.min(W - 128, xAt(stops, g.y + GATE[1]))) }));
   return (
-    <div className="relative w-full overflow-hidden" dir="ltr" data-testid="journey-map">
-      <svg viewBox={`0 0 ${W} ${H}`} className="block w-full" aria-hidden>
-        <rect width={W} height={H} fill="#dff1ff" />
-        {lands.map((l, i) => <path key={l.area} d={`M0 ${l.y + 14} Q90 ${l.y - 22} 180 ${l.y + 8} T360 ${l.y} V${H} H0 Z`} fill={GROUND[l.area]} stroke={i ? 'rgba(255,255,255,.75)' : 'none'} strokeWidth="5" />)}
-        <path d={`M0 ${stops[last].y - 78} Q90 ${stops[last].y - 112} 180 ${stops[last].y - 84} T360 ${stops[last].y - 88} V${H} H0 Z`} fill="#ffd9bd" />
-        {stops.slice(0, last).map((s, i) => {
-          if (Math.abs(s.x - W / 2) < 45) return null;
-          const P = PROP[s.area]; const side = s.x > W / 2 ? -1 : 1;
-          return <g key={i}><P x={W / 2 + side * 128} y={s.y + 34} s={0.9} />{i % 2 === 0 && <P x={W / 2 + side * 78} y={s.y + 2} s={0.55} />}</g>;
-        })}
-        {stops.slice(0, last).map((s, i) => <path key={i} d={segment(s, stops[i + 1])} fill="none" stroke="#c79f66" strokeWidth="38" strokeLinecap="round" />)}
-        {stops.slice(0, last).map((s, i) => <path key={i} d={segment(s, stops[i + 1])} fill="none" stroke="#f6dfb3" strokeWidth="30" strokeLinecap="round" />)}
-        {stops.slice(0, last).map((s, i) => <path key={i} d={segment(s, stops[i + 1])} fill="none" stroke={isDone(i) ? '#f9733f' : '#fff'} strokeWidth="5" strokeDasharray="2 13" strokeLinecap="round" />)}
-        <House x={W / 2} y={stops[last].y + 72} s={2} />
+    <div className="journey relative w-full overflow-hidden" dir="ltr" data-testid="journey-map" style={{ aspectRatio: `${W} / ${H}` }}>
+      <div aria-hidden className="absolute inset-0" style={{ backgroundImage: `url(${meadow})`, backgroundSize: `100% ${(TILE / H) * 100}%`, backgroundRepeat: 'repeat-y' }} />
+      <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" aria-hidden>
+        <defs>
+          <linearGradient id="lands" x1="0" y1="0" x2="0" y2="1">
+            {lands.flatMap((l, i) => {
+              const end = i + 1 < lands.length ? lands[i + 1].y : H;
+              return [l.y + 90, end - 30].map((y, k) => <stop key={`${l.area}${k}`} offset={y / H} stopColor={LIGHT[l.area].replace(/,[^,]*\)$/, ')').replace('rgba', 'rgb')} stopOpacity={LIGHT[l.area].match(/,([^,]*)\)$/)[1]} />);
+            })}
+          </linearGradient>
+        </defs>
+        <rect width={W} height={H} fill="url(#lands)" />
+        {[['#8a6a3a', 42, 0.28], ['#d9b777', 32, 0.55], ['#ecd29a', 22, 0.6]].map(([c, w, o]) => <path key={w} d={stops.slice(0, last).map((s, i) => segment(s, stops[i + 1])).join('')} fill="none" stroke={c} strokeOpacity={o} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" />)}
       </svg>
-
-      {lands.map((l) => (
-        <div key={l.area} dir="rtl" className="absolute z-[1] -translate-x-1/2 whitespace-nowrap rounded-2xl border-4 border-[#a8743f] bg-[#fff3d9] px-4 py-1 text-xl font-extrabold text-[#5b3a1c] shadow" style={{ left: '50%', top: `${((l.y + 26) / H) * 100}%` }}>
-          {LANDS[l.area].icon} {LANDS[l.area].name}
-        </div>
-      ))}
-      <div dir="rtl" className="absolute z-[1] -translate-x-1/2 whitespace-nowrap rounded-2xl bg-white px-4 py-1 text-lg font-extrabold text-navy-800 shadow" style={{ left: '50%', top: `${((stops[last].y + 78) / H) * 100}%` }}>🎒 כיתה א׳</div>
+      {trail.map((q, i) => <div key={i} aria-hidden className="absolute" style={box(q.x + (i % 2 ? 4 : -4), q.y - 7, 21, 15.7)}><Painted strip="stones" frame={(i * 5) % 6} /></div>)}
 
       {stops.slice(0, last).map((s, i) => {
-        if (i % 2 || Math.abs(s.x - W / 2) < 45) return null;
-        const list = CRITTERS[s.area]; const x = s.x > W / 2 ? 34 : W - 34;
-        return <button key={`c${i}`} type="button" tabIndex={-1} aria-hidden onClick={() => { sparkle(); setHop(i); setTimeout(() => setHop(null), 1200); }} className={`absolute z-[2] -translate-x-1/2 -translate-y-1/2 p-2 text-3xl ${hop === i ? 'wiggle' : ''}`} style={pct({ x, y: s.y + 52 })}>{list[(i / 2) % list.length | 0]}</button>;
-      })}
-
-      {tasks.map((t, i) => {
-        const done = isDone(i); const next = i === target;
+        if (Math.abs(s.x - W / 2) < 45) return null;
+        const side = s.x > W / 2 ? -1 : 1; const [frame, w] = PROP[s.area];
+        // On the free side of the trail: a volcano or a nest, and in between a baby dinosaur that hops when it is tapped.
+        if (i % 2) return <div key={`p${i}`} aria-hidden className="absolute" style={box(W / 2 + side * 112, s.y - w * 0.62, w, w * (300 / 320))}><Painted strip="props" frame={frame} /></div>;
         return (
-          <button key={t.id} type="button" aria-label={t.title} disabled={walking}
-            onClick={() => { tapSound(); walkTo(i, () => onOpen(i)); }}
-            className={`absolute z-[3] flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-4 text-2xl shadow ${done ? 'border-sun-500 bg-sun-100' : next ? 'glow border-sky-500 bg-white' : 'border-white bg-[#fffaf0]'}`} style={pct(stops[i])}>
-            {done ? '⭐' : t.kind === 'questionnaire' ? '🔒' : t.icon}
+          <button key={`c${i}`} type="button" tabIndex={-1} aria-hidden onClick={() => { sparkle(); setHop(i); setTimeout(() => setHop(null), 1800); }} className="absolute z-[2]" style={box(W / 2 + side * 118, s.y - 26, 64, 64)}>
+            <div className={`h-full w-full ${hop === i ? 'baby-hop' : 'breathe'}`} style={{ animationDelay: hop === i ? '0s' : `${i * -0.37}s` }}><Painted strip="babies" frame={(i / 2) % 6 | 0} style={{ transform: side > 0 ? 'scaleX(-1)' : undefined }} /></div>
           </button>
         );
       })}
 
-      <div ref={heroRef} className="pointer-events-none absolute z-[4]" style={{ ...pct(here), transform: 'translate(-50%, -96%)' }} data-pos={pos.toFixed(2)}>
+      {gates.map((g) => (
+        <div key={g.key} dir="rtl" className="absolute z-[2]" style={box(g.x, g.y, ...GATE)}>
+          <img src={gate} alt="" draggable="false" className="h-full w-full max-w-none" />
+          <div className="journey-sign absolute flex flex-col items-center justify-center whitespace-nowrap text-center font-extrabold leading-[1.05] text-[#4a2c17]">{g.name}</div>
+        </div>
+      ))}
+      {[0, 1, 2, 3, 4, 5].map((k) => <div key={`w${k}`} aria-hidden className="absolute" style={box(60 + k * 48, stops[last].y + (k % 2 ? 62 : 84), 66, 66)}><div className="baby-hop h-full w-full" style={{ animationDelay: `${k * -0.17}s`, animationDuration: '1.1s' }}><Painted strip="babies" frame={k} /></div></div>)}
+
+      {tasks.map((t, i) => {
+        const done = isDone(i); const next = i === target;
+        return (
+          <button key={t.id} type="button" aria-label={t.title} disabled={walking} onClick={() => { tapSound(); walkTo(i, () => onOpen(i)); }}
+            className="absolute z-[3]" style={box(stops[i].x, stops[i].y - 36, 98, 74.7)}>
+            <Painted strip="stations" frame={next ? 1 : done ? 2 : 0} />
+            <span className="journey-icon absolute inset-x-0 flex items-center justify-center font-extrabold text-[#4a2c17]">{done ? '⭐' : t.kind === 'questionnaire' ? '🔒' : t.icon}</span>
+          </button>
+        );
+      })}
+
+      <div ref={heroRef} className="pointer-events-none absolute z-[4]" style={{ ...pct(here), transform: 'translate(-50%, -106%)' }} data-pos={pos.toFixed(2)}>
         <Hero id={profile?.character} accessory={profile?.accessory} size={84} walking={walking} flip={left} />
       </div>
     </div>
