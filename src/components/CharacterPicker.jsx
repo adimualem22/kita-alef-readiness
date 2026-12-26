@@ -24,7 +24,7 @@ export default function CharacterPicker({ current, onChoose, onCancel }) {
         ))}
       </div>
       <button type="button" disabled={!sel} onClick={() => { successChime(); speak(`${getCharacter(sel).nameN} בָּא אִתְּכֶם לַמַּסָּע!`); onChoose(sel); }}
-        className="tap mt-5 w-full rounded-3xl bg-mint-500 py-4 text-2xl font-extrabold text-white shadow-lg disabled:opacity-40">בוחרים בו! 🚀</button>
+        className={`tap mt-5 w-full rounded-3xl bg-mint-500 py-4 text-2xl font-extrabold text-white shadow-lg disabled:opacity-40 ${sel ? 'sticky bottom-0 z-20' : ''}`}>בוחרים בו! 🚀</button>
       {onCancel && <button type="button" onClick={onCancel} className="mt-3 text-navy-600 underline">ביטול</button>}
     </div>
   );

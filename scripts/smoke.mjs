@@ -23,7 +23,7 @@ await tapText('בואו נתחיל');
 await page.locator('input').first().fill('מיה');
 await page.locator('select').first().selectOption('3');
 await page.getByRole('button', { name: 'מתחילים' }).click();
-await page.getByRole('button', { name: /אריה/ }).click();
+await page.getByRole('button', { name: /טריצרטופס/ }).click();
 await page.getByRole('button', { name: /בוחרים בו/ }).click();
 await shot('02-journey');
 
