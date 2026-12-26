@@ -148,7 +148,7 @@ export function AlphabetTask({ task, result, onChange, onDone, canContinue }) {
 }
 
 // Spoken instructions of 2–3 steps: a game the app checks by itself, or the same thing in the real room with a parent.
-export function RoomTask({ task, result, onChange, onDone, canContinue }) {
+export function RoomTask({ task, result, onChange, onDone, canContinue, onExit, onSkip }) {
   const [game, setGame] = useState(() => result?.rating == null);
   const played = (rounds) => {
     const avg = rounds.reduce((n, r) => n + r.score, 0) / rounds.length;
@@ -156,7 +156,7 @@ export function RoomTask({ task, result, onChange, onDone, canContinue }) {
     onChange(autoPatch(result, avg >= 0.85 ? 'easy' : avg >= 0.4 ? 'hint' : 'hard', `במשחק על המסך. ${alone(2)}. ${alone(3)}`));
     onDone();
   };
-  if (game) return <RoomGame version={task.version} onDone={played} onManual={() => setGame(false)} />;
+  if (game) return <RoomGame version={task.version} onDone={played} onManual={() => setGame(false)} onExit={onExit} onSkip={onSkip} />;
   return (
     <>
       <button type="button" onClick={() => { tapSound(); setGame(true); }} className="tap mx-auto mb-4 block rounded-2xl bg-sun-500 px-6 py-3 text-lg font-bold text-white shadow-md">🎮 משחקים על המסך</button>

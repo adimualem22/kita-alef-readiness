@@ -11,9 +11,10 @@ import egg from '../assets/dino/egg.webp';
 import stones from '../assets/dino/stones.webp';
 import stations from '../assets/dino/stations.webp';
 import props from '../assets/dino/props.webp';
+import things from '../assets/dino/things.webp';
 
 // Painted picture strips: equal frames side by side, all facing right.
-const STRIPS = { trex: [trex, 8], tricera: [tricera, 8], ptero: [ptero, 8], brachio: [brachio, 8], stego: [stego, 8], ankylo: [ankylo, 8], hadro: [hadro, 8], babies: [babies, 6], egg: [egg, 4], stones: [stones, 6], stations: [stations, 3], props: [props, 2] };
+const STRIPS = { trex: [trex, 8], tricera: [tricera, 8], ptero: [ptero, 8], brachio: [brachio, 8], stego: [stego, 8], ankylo: [ankylo, 8], hadro: [hadro, 8], babies: [babies, 6], egg: [egg, 4], stones: [stones, 6], stations: [stations, 3], props: [props, 2], things: [things, 8] };
 export const POSE = { walk: 0, jump: 4, idle: 5, listen: 6, cheer: 7 };
 // Main characters, each with a picture for every pose. The CSS class plays its steps (the pterodactyl flies).
 const MOVES = { trex: 'waddle', tricera: 'stroll', ptero: 'flap', brachio: 'stroll', stego: 'stroll', ankylo: 'stroll', hadro: 'waddle' };

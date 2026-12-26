@@ -1,13 +1,15 @@
-// "Instructions in the room" played on the screen: the child hears 2–3 steps and carries them out by tapping, in order.
-// {A} = the child's animal with niqqud. A thing followed by a place is carried there.
+// "Instructions in the room" played in the dinosaur's cave: the child hears 2–3 steps and carries them out by tapping, in order.
+// {A} = the child's dinosaur with niqqud. A thing followed by a place is carried there.
+// f = frame in the strip of things. x, y = where it stands (% of the cave's width, and of its height from the bottom).
+// s = size, and `to` = where the dinosaur stops next to it. `put` = where a carried thing lands on it (x, y from its foot).
 export const ROOM = {
-  door: { e: '🚪', name: 'דלת', x: 14, y: 20 },
-  book: { e: '📖', name: 'ספר', x: 50, y: 20, carry: true },
-  bed: { e: '🛏️', name: 'מיטה', x: 86, y: 20 },
-  ball: { e: '⚽', name: 'כדור', x: 12, y: 80, carry: true },
-  teddy: { e: '🧸', name: 'דובי', x: 37, y: 80, carry: true },
-  chair: { e: '🪑', name: 'כיסא', x: 63, y: 80 },
-  basket: { e: '🧺', name: 'סל', x: 88, y: 80 },
+  door: { f: 0, name: 'דלת', x: 18.5, y: 43, s: 20, to: [37, 30] },
+  book: { f: 1, name: 'ספר', x: 49, y: 45, s: 11, to: [47, 29], carry: true },
+  bed: { f: 2, name: 'מיטה', x: 80, y: 40, s: 18, to: [56, 30], put: [0, 7.5] },
+  ball: { f: 3, name: 'כדור', x: 13, y: 16, s: 10, to: [24, 23], carry: true },
+  teddy: { f: 4, name: 'דובי', x: 37, y: 10.5, s: 12, to: [38, 23], carry: true },
+  chair: { f: 5, name: 'כיסא', x: 63, y: 11, s: 16, to: [62, 24], put: [1, 6.5] },
+  basket: { f: 6, name: 'סל', x: 87, y: 14, s: 12, to: [76, 24], put: [0, 4.5], front: true },
 };
 
 export const ROUNDS = {

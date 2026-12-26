@@ -1,19 +1,24 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext.jsx';
 import { ROOM, ROUNDS } from '../data/roomRounds.js';
 import { fillN, getCharacter } from '../data/characters.js';
 import { useHebrewTTS } from '../hooks/useHebrewTTS.js';
 import { emitCompanion } from '../utils/companion.js';
 import { softTry, sparkle, tapSound } from '../utils/sfx.js';
+import cave from '../assets/dino/cave.webp';
 import Hero from './Hero.jsx';
+import Painted from './Painted.jsx';
 import ScriptBox from './ScriptBox.jsx';
+import Valley from './Valley.jsx';
 
+const STEP = 700; // the dinosaur's walk to a thing, as in .cave-move
+const HOME = [50, 27];
 const IDLE = 15000; // a child who does nothing hears the instruction again
 
 // The child hears an instruction of 2–3 steps and carries it out by tapping, in order. The app checks by itself.
 // The order is judged only after all the steps, so a wrong tap gives nothing away. After two misses the next
 // place glows, so nobody is stuck. onDone([{ steps, score }]) – 1 alone, 0.5 after another try or hearing, 0 with glowing help.
-export default function RoomGame({ version = 'A', onDone, onManual }) {
+export default function RoomGame({ version = 'A', onDone, onManual, onExit, onSkip }) {
   const { profile } = useApp();
   const { speak, stop } = useHebrewTTS();
   const rounds = ROUNDS[version] || ROUNDS.A;
@@ -79,40 +84,73 @@ export default function RoomGame({ version = 'A', onDone, onManual }) {
     return () => { alive.current = false; turn.current += 1; clearTimeout(idle.current); clearTimeout(wait.current); stop(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Where everything is after the taps so far: the animal walks to the last thing, and a thing in hand is put on the next place.
-  let at = 50; let hand = null; const placed = {};
+  // The dinosaur and its prize are sized in pixels, so they follow the height of the cave.
+  const stage = useRef(null);
+  const [high, setHigh] = useState(0);
+  useLayoutEffect(() => {
+    const read = () => setHigh(stage.current?.offsetHeight || 0);
+    read(); window.addEventListener('resize', read);
+    return () => window.removeEventListener('resize', read);
+  }, []);
+
+  // Where everything is after the taps so far: the dinosaur walks to the last thing, and a thing in hand is put on the next place.
+  let at = HOME; let hand = null; const placed = {};
   taps.forEach((id) => {
     const t = ROOM[id];
     if (!t) return;
-    at = t.x;
+    at = t.to;
     if (t.carry) hand = id; else if (hand) { placed[hand] = id; hand = null; }
   });
+  const [walk, setWalk] = useState({ on: false, left: false });
+  const was = useRef(HOME);
+  useEffect(() => {
+    const [x, y] = was.current; was.current = at;
+    if (x === at[0] && y === at[1]) return undefined;
+    setWalk({ on: true, left: at[0] < x });
+    const t = setTimeout(() => setWalk((w) => ({ ...w, on: false })), STEP);
+    return () => clearTimeout(t);
+  }, [at[0], at[1]]);
+
   const jumping = taps[taps.length - 1] === 'hero' || phase === 'right';
   const glow = help && phase === 'go' ? steps[taps.length] : null;
   const open = phase === 'go';
+  const place = (x, y, size, z) => ({ left: `${x}%`, bottom: `${y}%`, width: `calc(var(--s) * ${size / 100})`, height: `calc(var(--s) * ${size / 100})`, zIndex: z });
+  const side = at[0] > 50 ? -1 : 1; // the thing in hand is held on the free side
+  const done = round + (phase === 'right' ? 1 : 0);
+  const numbers = rounds.map((_, i) => String(i + 1));
 
   return (
-    <div className="flex flex-col items-center gap-3 text-center">
-      <ScriptBox />
-      <div className="flex gap-2" aria-hidden>{rounds.map((r, i) => <span key={r.n} className={`text-2xl ${i < round || (i === round && phase === 'right') ? '' : 'opacity-25'}`}>⭐</span>)}</div>
-      <div className="text-xl font-extrabold text-navy-800" aria-live="polite">{phase === 'right' ? '⭐ בדיוק! ⭐' : hint || (open || phase === 'check' ? 'עכשיו אתם! לפי הסדר' : '👂 מקשיבים טוב…')}</div>
-      <div data-testid="room" data-open={open} className={`relative h-[min(23rem,48vh)] w-full overflow-hidden rounded-[2rem] border-4 bg-gradient-to-b from-sky-100 from-55% to-amber-100 to-55% shadow-lg transition ${open ? 'border-mint-400' : 'border-sun-200'}`}>
+    <Valley picture={cave} className="cave" pose={null} life={0.35 + (0.65 * done) / rounds.length} letters={numbers} lit={numbers.slice(0, done)} onExit={onExit} onSkip={onSkip}>
+      <div ref={stage} data-testid="room" data-open={open} className="cave-stage absolute bottom-0 z-10">
+        <div aria-hidden className="pointer-events-none absolute -translate-x-1/2" style={place(9, 32, 10, 60)}><div className={`h-full w-full ${phase === 'right' ? 'egg-glow' : ''}`}><Painted strip="things" frame={7} /></div></div>
         {Object.entries(ROOM).map(([id, t]) => {
-          const spot = placed[id] ? ROOM[placed[id]] : t;
+          const base = ROOM[placed[id]];
           const held = hand === id;
+          const pos = held ? place(at[0] + side * 11, at[1] + 1, t.s * 0.75, 100)
+            : base ? place(base.x + base.put[0], base.y + base.put[1], t.s * 0.75, 101 - Math.round(base.y)) : place(t.x, t.y, t.s, 100 - Math.round(t.y));
           return (
-            <button key={id} type="button" aria-label={t.name} onClick={() => tap(id)}
-              className={`tap absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-2xl leading-none transition-all duration-700 ${placed[id] || held ? 'z-20 h-10 w-10 text-3xl' : 'h-[4.5rem] w-[4.5rem] text-6xl'} ${glow === id ? 'glow bg-white/70' : ''}`}
-              style={held ? { left: `${t.x + (t.x > 50 ? -9 : 9)}%`, top: '54%' } : { left: `${spot.x}%`, top: `${placed[id] ? spot.y - 5 : spot.y}%` }}><span aria-hidden>{t.e}</span></button>
+            <React.Fragment key={id}>
+              <button type="button" aria-label={t.name} onClick={() => tap(id)} className={`cave-move tap absolute -translate-x-1/2 ${base || held ? 'pointer-events-none' : ''}`} style={pos}>
+                <div className={`h-full w-full ${glow === id ? 'egg-glow' : ''}`}><Painted strip="things" frame={t.f} /></div>
+              </button>
+              {t.front && Object.values(placed).includes(id) && <div aria-hidden className="basket-front pointer-events-none absolute -translate-x-1/2" style={place(t.x, t.y, t.s, 102 - Math.round(t.y))}><Painted strip="things" frame={t.f} /></div>}
+            </React.Fragment>
           );
         })}
-        <button type="button" aria-label={`ה${animal.name}`} onClick={() => tap('hero')} style={{ left: `${at}%`, top: '50%' }}
-          className={`tap absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-3xl transition-all duration-700 ${glow === 'hero' ? 'glow bg-white/70' : ''}`}>
-          <Hero id={profile?.character} accessory={profile?.accessory} size={58} mood={jumping ? 'cheer' : 'idle'} />
+        <button type="button" aria-label={`ה${animal.name}`} onClick={() => tap('hero')} className="cave-move tap absolute -translate-x-1/2" style={place(at[0], at[1], 17, 100 - Math.round(at[1]))}>
+          <div className={`h-full w-full ${glow === 'hero' ? 'egg-glow' : ''}`}>
+            <Hero id={profile?.character} accessory={profile?.accessory} size={(high * 0.17) / 1.2} walking={walk.on} flip={walk.on && walk.left} mood={jumping ? 'cheer' : phase === 'talk' ? 'try' : 'idle'} />
+          </div>
         </button>
       </div>
-      <button type="button" disabled={!open} onClick={() => { tapSound(); s.repeats += 1; tell(); }} className="tap rounded-full bg-sky-400 px-6 py-3 text-lg font-bold text-white shadow disabled:opacity-40">🔊 שומעים שוב</button>
-      <button type="button" onClick={onManual} className="text-sm text-slate-500 underline">הורה: לעשות את זה בחדר אמיתי</button>
-    </div>
+      <div dir="rtl" className="river-title pointer-events-none absolute z-30 flex flex-col items-center text-center">
+        <ScriptBox />
+        <div className="flex items-center gap-3 rounded-3xl bg-white/90 px-4 py-2 shadow-lg">
+          <h2 className="text-xl font-extrabold text-navy-800" aria-live="polite">{phase === 'right' ? '⭐ בדיוק! ⭐' : hint || (open || phase === 'check' ? 'עכשיו אתם! לפי הסדר' : '👂 מקשיבים טוב…')}</h2>
+          <button type="button" aria-label="שומעים שוב" disabled={!open} onClick={() => { tapSound(); s.repeats += 1; tell(); }} className="tap pointer-events-auto rounded-full bg-sky-400 px-3 py-2 text-xl text-white disabled:opacity-40">🔊</button>
+        </div>
+      </div>
+      <button type="button" onClick={onManual} className="tap absolute bottom-3 left-3 z-40 rounded-xl bg-white/75 px-3 py-2 text-xs font-bold text-slate-600 shadow landscape:left-auto landscape:right-3">הורה: בחדר אמיתי</button>
+    </Valley>
   );
 }

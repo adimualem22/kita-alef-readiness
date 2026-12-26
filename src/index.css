@@ -131,6 +131,14 @@ button { font-family: inherit; }
 @keyframes stone-pop { from { transform: translateY(35%) scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
 .stone-pop { animation: stone-pop 0.22s ease-out both; }
 
+/* The dinosaur's cave: things stand on .cave-stage, as wide as the screen but never wider than the picture (3:4). */
+.cave { --s: max(var(--h), 133.4vw); --mid: 50%; }
+.cave .valley-pic { width: calc(var(--s) * 0.75); left: var(--mid); }
+.cave-stage { --w: min(100vw, calc(var(--s) * 0.75)); width: var(--w); height: var(--s); left: calc(var(--mid) - var(--w) / 2); }
+.cave-move { transition: left 0.7s ease-in-out, bottom 0.7s ease-in-out, width 0.7s, height 0.7s; }
+.basket-front { clip-path: polygon(0 52%, 9% 58%, 22% 66%, 50% 72%, 78% 66%, 91% 58%, 100% 52%, 100% 100%, 0 100%); }
+@media (orientation: landscape) { .cave { --s: calc(var(--h) * 1.5); --mid: 38%; } }
+
 /* The journey map: sizes follow the width of the map. The letter stands on the top of the stone platform. */
 .journey { container-type: inline-size; }
 .journey-sign { left: 28%; width: 45%; top: 24%; height: 20%; font-size: 17px; font-size: 4.5cqw; }

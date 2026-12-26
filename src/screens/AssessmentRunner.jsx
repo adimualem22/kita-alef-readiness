@@ -104,7 +104,7 @@ export default function AssessmentRunner({ runId, startIndex, onExit }) {
     }
     if (task.kind === 'letterBoard') return <LetterBoardTask task={task} result={result} onChange={updateResult} onDone={() => { complete(); next(); }} />;
     if (task.kind === 'alphabet') return <AlphabetTask task={task} result={result} onChange={updateResult} canContinue={canContinue} onDone={() => { complete(); next(); }} />;
-    if (task.kind === 'room') return <RoomTask task={task} result={result} onChange={updateResult} canContinue={canContinue} onDone={() => { complete(); next(); }} />;
+    if (task.kind === 'room') return <RoomTask onExit={() => { stop(); onExit(); }} onSkip={skip} task={task} result={result} onChange={updateResult} canContinue={canContinue} onDone={() => { complete(); next(); }} />;
     if (task.kind === 'parentOnly') return <ParentOnlyTask task={task} canContinue={canContinue} onDone={() => { complete(); next(); }} />;
     if (task.kind === 'paper') {
       return (
