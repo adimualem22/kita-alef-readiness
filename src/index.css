@@ -135,6 +135,4 @@ button { font-family: inherit; }
 .journey { container-type: inline-size; }
 .journey-sign { left: 28%; width: 45%; top: 24%; height: 20%; font-size: 17px; font-size: 4.5cqw; }
 .journey-icon { top: 34%; height: 38%; font-size: 26px; font-size: 7.4cqw; line-height: 1; }
-.dino-listen { transform-origin: 50% 100%; animation: dino-listen 2.4s ease-in-out infinite; }
-@keyframes dino-listen { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(3deg); } }
-@media (prefers-reduced-motion: reduce) { .dino-listen, .waddle, .stroll, .flap, .fly-bob { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .waddle, .stroll, .flap, .fly-bob { animation: none; } }
