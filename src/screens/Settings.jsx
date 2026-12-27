@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext.jsx';
 import { ProfileForm } from './ProfileSetup.jsx';
 import { getCohort } from '../utils/analysis.js';
@@ -7,6 +7,10 @@ import { downloadBackup, validateBackup, restoreBackup } from '../utils/backup.j
 import { useHebrewTTS, usePrefs } from '../hooks/useHebrewTTS.js';
 import InstallBanner from '../components/InstallBanner.jsx';
 import { successChime } from '../utils/sfx.js';
+import { listen } from '../utils/speechRecognizer.js';
+import { matchLetter } from '../utils/letterMatch.js';
+import { LETTERS, soundText } from '../data/vocab.js';
+import { WHY } from '../components/SayLetter.jsx';
 
 const card = 'rounded-2xl bg-white p-4 shadow-sm';
 const h = 'mb-2 text-lg font-extrabold text-navy-800';
@@ -49,6 +53,42 @@ function AudioSection() {
       )}
       <Toggle label="הקראה אוטומטית" checked={prefs.autoRead} onChange={(v) => setPrefs({ autoRead: v })} />
       <Toggle label="אפקטים קוליים" checked={prefs.sfx} onChange={(v) => { setPrefs({ sfx: v }); if (v) setTimeout(successChime, 50); }} />
+    </section>
+  );
+}
+
+// Shows the parent exactly what the phone hears, so that a deaf microphone and a misheard letter can be told apart.
+function MicSection() {
+  const [state, setState] = useState('idle'); // idle | opening | listen | done
+  const [text, setText] = useState([]);
+  const [note, setNote] = useState('');
+  const rec = useRef(null);
+  const alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; rec.current?.stop(); }; }, []);
+  const go = () => {
+    setText([]); setNote(''); setState('opening');
+    let got = []; let voice = false; let code = '';
+    const show = (alts) => { got = alts; if (alive.current) setText(alts); };
+    rec.current = listen({
+      maxSeconds: 7, onOpen: () => alive.current && setState('listen'), onVoice: () => { voice = true; }, onInterim: show, onFinal: show, onError: (c) => { code = c; },
+      onEnd: () => {
+        if (!alive.current) return;
+        setState('done');
+        const l = LETTERS.find((x) => matchLetter(got, x.ch).ok);
+        if (got.length) setNote(l ? `✅ זוהתה האות ${l.ch} (${soundText(l)}).` : 'הטלפון שמע, אבל לא זיהה אות. מה שהוא כתב מופיע למעלה.');
+        else if (WHY[code]) setNote(`⚠️ ${WHY[code]}`);
+        else setNote(voice ? '⚠️ הטלפון שמע קול, אבל לא הבין מילה.' : '⚠️ הטלפון לא שמע כלום. נסו קרוב יותר ובקול חזק יותר.');
+      },
+    });
+  };
+  const busy = state === 'opening' || state === 'listen';
+  return (
+    <section className={card}>
+      <h3 className={h}>🎤 בדיקת הקשבה</h3>
+      <p className="mb-2 text-sm text-navy-600">לוחצים, מחכים ל"דברו עכשיו", והילד/ה אומר/ת אות אחת. כאן רואים בדיוק מה הטלפון שמע.</p>
+      <button type="button" disabled={busy} onClick={go} className="tap w-full rounded-xl bg-sky-500 py-3 text-lg font-bold text-white disabled:bg-mint-400">{state === 'listen' ? '👂 דברו עכשיו!' : state === 'opening' ? 'פותח מיקרופון…' : '🎤 בדוק הקשבה'}</button>
+      {text.length > 0 && <p className="mt-2 text-navy-800">הטלפון כתב: <b>{text.join(' / ')}</b></p>}
+      {note && <p className="mt-1 text-sm text-navy-700" role="status">{note}</p>}
     </section>
   );
 }
@@ -151,6 +191,7 @@ export default function Settings() {
         {saved && <p className="mt-2 text-sm text-emerald-700">הפרופיל נשמר ✔</p>}
       </section>
       <AudioSection />
+      <MicSection />
       <ApiSection />
       <BackupSection />
       <ResetSection />

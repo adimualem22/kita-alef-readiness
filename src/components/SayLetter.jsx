@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { letterByCh, strip } from '../data/vocab.js';
+import { letterByCh, letterSound, letterSpeech, soundText, strip } from '../data/vocab.js';
 import { useHebrewTTS } from '../hooks/useHebrewTTS.js';
 import { getPrefs } from '../utils/prefs.js';
 import { listen, recognitionSupported } from '../utils/speechRecognizer.js';
-import { matchLetter } from '../utils/letterMatch.js';
+import { matchLetter, nearLetter } from '../utils/letterMatch.js';
 import { emitCompanion } from '../utils/companion.js';
 import { softTry, sparkle, tapSound } from '../utils/sfx.js';
 
@@ -19,10 +19,12 @@ export const WHY = {
 
 // Asks the child to say a letter, listens by itself and reports the answer, so no adult is needed.
 // teach: the letter's name may be said aloud as help (lessons); otherwise only "what is this letter?".
-// onResult({ ok, tries, heard, blocked }) – ok:false after maxTries, so a child is never stuck.
+// onResult({ ok, tries, heard, other, blocked }) – ok:false after maxTries, so a child is never stuck.
+// Phones often write a wrong word for one short letter name. So in a lesson a child who clearly spoke twice is
+// believed (counted as "with help"), and `other` tells the test apart from a mishearing: another letter was named.
 export default function SayLetter({ ch, teach = true, maxTries = 4, intro, onResult }) {
   const { speak, stop } = useHebrewTTS();
-  const [phase, setPhase] = useState('talk'); // talk | listen | right | later | blocked
+  const [phase, setPhase] = useState('talk'); // talk | opening | listen | right | later | blocked
   const [hint, setHint] = useState('');
   const [why, setWhy] = useState('');
   const l = letterByCh(ch);
@@ -30,6 +32,9 @@ export default function SayLetter({ ch, teach = true, maxTries = 4, intro, onRes
   const rec = useRef(null);
   const tries = useRef(0);
   const heard = useRef(false);
+  const other = useRef(false);
+  const spoken = useRef(0); // rounds in which the child spoke
+  const reopened = useRef(0);
   const turn = useRef(0); // only the newest talk/listen round may act
 
   // Never waits longer than 10s: some Android voices never report the end.
@@ -37,20 +42,32 @@ export default function SayLetter({ ch, teach = true, maxTries = 4, intro, onRes
 
   const finish = (result, delay) => setTimeout(() => { if (alive.current) onResult(result); }, delay);
 
+  const good = (alts) => matchLetter(alts, ch).ok || (teach && nearLetter(alts, ch));
+
   const listenNow = () => {
     const my = (turn.current += 1);
-    stop(); setPhase('listen');
+    stop(); setPhase('opening');
     let settled = false;
-    const guard = setTimeout(() => settle([]), 10000); // a recognizer that never answers must not leave the child waiting
+    let voice = false;
+    const t0 = Date.now();
+    const guard = setTimeout(() => settle([]), 11000); // a recognizer that never answers must not leave the child waiting
     const settle = (alts, code) => {
       if (settled || !alive.current || my !== turn.current) return;
       settled = true; clearTimeout(guard);
       if (code && BLOCKED.includes(code)) { setWhy(WHY[code]); setPhase('blocked'); return; }
-      judge(alts || []);
+      // The phone closed the microphone by itself before the child had a real chance: open it again quietly.
+      if (!(alts || []).some(Boolean) && !voice && Date.now() - t0 < 4000 && reopened.current < 4) {
+        reopened.current += 1;
+        setTimeout(() => { if (alive.current && my === turn.current) listenNow(); }, 300);
+        return;
+      }
+      judge(alts || [], voice);
     };
     rec.current = listen({
       maxSeconds: 7,
-      onInterim: (alts) => { if (matchLetter(alts, ch).ok) { settle(alts); rec.current?.stop(); } },
+      onOpen: () => { if (alive.current && my === turn.current && !settled) setPhase('listen'); },
+      onVoice: () => { voice = true; },
+      onInterim: (alts) => { if (good(alts)) { settle(alts); rec.current?.stop(); } },
       onFinal: (alts) => settle(alts),
       onError: (code) => settle([], code),
       onEnd: () => settle([]),
@@ -61,18 +78,20 @@ export default function SayLetter({ ch, teach = true, maxTries = 4, intro, onRes
     const my = (turn.current += 1);
     setPhase('talk');
     await say(text);
+    await new Promise((r) => setTimeout(r, 250)); // let the voice fade, so that the phone does not hear itself
     if (alive.current && my === turn.current) listenNow();
   };
 
-  const judge = async (alts) => {
-    const spoke = alts.some(Boolean);
-    if (spoke) heard.current = true;
-    const r = matchLetter(alts, ch);
+  const judge = async (alts, voice) => {
+    const spoke = alts.some(Boolean) || voice;
+    if (spoke) { heard.current = true; spoken.current += 1; }
+    const named = matchLetter(alts, ch).other;
+    if (named || alts.some((t) => /לא (יודע|זוכר|מכיר)/.test(t))) other.current = true;
     tries.current += 1;
-    if (r.ok) {
+    if (good(alts) || (teach && spoke && !named && spoken.current >= 2)) {
       setPhase('right'); setHint(''); sparkle(); emitCompanion('cheer');
       const my = (turn.current += 1);
-      await say(teach ? `נָכוֹן! ${l.name}!` : 'יוֹפִי!');
+      await say(teach ? `נָכוֹן! ${letterSound(l)}!` : 'יוֹפִי!');
       if (my === turn.current) finish({ ok: true, tries: tries.current, heard: true }, 500);
       return;
     }
@@ -80,14 +99,14 @@ export default function SayLetter({ ch, teach = true, maxTries = 4, intro, onRes
     if (tries.current >= maxTries) {
       setPhase('later'); setHint('');
       const my = (turn.current += 1);
-      await say(teach ? `זֹאת הָאוֹת ${l.name}. עוֹד נִפְגֹּשׁ אוֹתָהּ שׁוּב!` : 'תּוֹדָה! מַמְשִׁיכִים');
-      if (my === turn.current) finish({ ok: false, tries: tries.current, heard: heard.current }, 500);
+      await say(teach ? `זֹאת ${letterSpeech(l)}. עוֹד נִפְגֹּשׁ אוֹתָהּ שׁוּב!` : 'תּוֹדָה! מַמְשִׁיכִים');
+      if (my === turn.current) finish({ ok: false, tries: tries.current, heard: heard.current, other: other.current }, 500);
       return;
     }
-    if (!spoke) { setHint('לא שמעתי. קצת יותר חזק!'); talkThenListen(`לֹא שָׁמַעְתִּי. ${teach ? `אִמְרוּ בְּקוֹל: ${l.name}` : 'אִמְרוּ בְּקוֹל, אֵיזוֹ אוֹת זֹאת?'}`); return; }
+    if (!spoke) { setHint('לא שמעתי. קצת יותר חזק!'); talkThenListen(`לֹא שָׁמַעְתִּי. ${teach ? `אִמְרוּ בְּקוֹל: ${letterSound(l)}` : 'אִמְרוּ בְּקוֹל, אֵיזוֹ אוֹת זֹאת?'}`); return; }
     if (!teach) { setHint('עוד פעם אחת, לאט'); talkThenListen('עוֹד פַּעַם אַחַת, לְאַט. אֵיזוֹ אוֹת זֹאת?'); return; }
-    setHint(`כמעט! אומרים: ${strip(l.name)}`);
-    talkThenListen(`כִּמְעַט! הַקְשִׁיבוּ: ${l.name}. עַכְשָׁו אַתֶּם!`);
+    setHint(`אומרים: ${soundText(l)} כמו ${strip(l.anchor.n)}`); // a longer phrase is much easier for the phone
+    talkThenListen(`עוֹד פַּעַם! אִמְרוּ אִתִּי: ${letterSpeech(l)}.`);
   };
 
   useEffect(() => {
@@ -113,9 +132,9 @@ export default function SayLetter({ ch, teach = true, maxTries = 4, intro, onRes
   const on = phase === 'listen';
   return (
     <div className="flex flex-col items-center gap-2">
-      <button type="button" aria-label={on ? 'מקשיב' : 'לוחצים ואומרים'} onClick={() => { tapSound(); if (on) rec.current?.stop(); else listenNow(); }}
+      <button type="button" aria-label={on ? 'מקשיב' : 'לוחצים ואומרים'} onClick={() => { tapSound(); if (on) rec.current?.stop(); else if (phase !== 'opening') listenNow(); }}
         className={`tap flex h-28 w-28 items-center justify-center rounded-full text-6xl shadow-xl transition active:scale-95 ${on ? 'glow bg-mint-400' : 'bg-sun-500'}`}><span aria-hidden>{on ? '👂' : '🎤'}</span></button>
-      <div className="text-xl font-extrabold text-navy-800" aria-live="polite">{on ? 'אני מקשיב, אמרו עכשיו!' : hint || 'רגע, הקשיבו…'}</div>
+      <div className="text-xl font-extrabold text-navy-800" aria-live="polite">{on ? 'אני מקשיב, אמרו עכשיו!' : phase === 'opening' ? 'עוד רגע…' : hint || 'רגע, הקשיבו…'}</div>
       {on && hint && <div className="rounded-2xl bg-sky-50 px-4 py-1 text-lg font-bold text-navy-700">💡 {hint}</div>}
     </div>
   );

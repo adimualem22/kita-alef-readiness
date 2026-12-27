@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { letterByCh, letterSpeech, strip } from '../data/vocab.js';
+import { letterByCh, letterSound, letterSpeech, strip } from '../data/vocab.js';
 import { useHebrewTTS } from '../hooks/useHebrewTTS.js';
 import EggNest, { babyOf } from './EggNest.jsx';
 import Painted from './Painted.jsx';
@@ -23,8 +23,7 @@ export default function LetterLesson({ letters, start = 0, onStep, onDone, onExi
   const meeting = step < n;
   const ch = quiz[meeting ? 0 : step - n].ch;
   const l = letterByCh(ch);
-  const name = strip(l.name);
-  const speech = `אֵיפֹה הָאוֹת ${l.name}?`;
+  const speech = `אֵיפֹה הָאוֹת ${letterSpeech(l)}?`;
 
   useEffect(() => { if (!meeting) { onStep?.(step); speakAuto(speech); } }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -37,7 +36,7 @@ export default function LetterLesson({ letters, start = 0, onStep, onDone, onExi
     if (found) return;
     if (c === ch) { setFound(true); sparkle(); emitCompanion('cheer'); speak(`${letterSpeech(l)}!`); return; }
     setMisses(misses + 1); softTry(); emitCompanion('try');
-    speak(`זֹאת הָאוֹת ${letterByCh(c).name}. נְחַפֵּשׂ אֶת הָאוֹת ${l.name}`);
+    speak(`זֹאת ${letterSound(letterByCh(c))}. נְחַפֵּשׂ אֶת ${letterSpeech(l)}`);
   };
 
   if (meeting) return <EggNest letters={letters} start={step} onStep={onStep} onDone={() => setStep(n)} onExit={onExit} onSkip={onSkip} />;
@@ -46,7 +45,7 @@ export default function LetterLesson({ letters, start = 0, onStep, onDone, onExi
       <div key={step} dir="rtl" className="absolute inset-x-0 top-20 z-30 flex flex-col items-center gap-3 px-3 text-center landscape:top-16 landscape:gap-2">
         <ScriptBox />
         <div className="flex items-center gap-3 rounded-3xl bg-white/90 px-5 py-2 shadow-lg">
-          <h2 className="text-2xl font-extrabold text-navy-800">איפה האות {name}?</h2>
+          <h2 data-letter={ch} className="text-2xl font-extrabold text-navy-800">איפה האות של <span aria-label={strip(l.anchor.n)}>{l.anchor.e}</span>?</h2>
           <button type="button" aria-label="שומעים שוב" onClick={() => { tapSound(); speak(speech); }} className="tap flex h-12 w-12 items-center justify-center rounded-full bg-sky-400 text-2xl text-white">🔊</button>
         </div>
         <div className="grid grid-cols-2 gap-x-5 gap-y-3 landscape:grid-cols-4">

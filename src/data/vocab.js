@@ -56,4 +56,9 @@ export const LETTERS = [
 export const LETTER_GROUPS = [['א', 'ב', 'ג', 'ד'], ['ה', 'ו', 'ז', 'ח'], ['ט', 'י', 'כ', 'ל'], ['מ', 'נ', 'ס', 'ע'], ['פ', 'צ', 'ק'], ['ר', 'ש', 'ת']];
 
 export const letterByCh = (ch) => LETTERS.find((l) => l.ch === ch);
-export const letterSpeech = (l) => `הָאוֹת ${l.name}, כְּמוֹ ${l.anchor.n}`;
+// Children learn a letter by its sound ("גָּ"), not by its name ("גימל"). The silent ה makes a Hebrew voice read a
+// syllable: a letter standing alone would be read by its name. Names are used only in the alphabet song.
+const DOTTED = 'בגדכפת';
+export const letterSound = (l) => (l.ch === 'ש' ? 'שָׁה' : `${l.ch}${DOTTED.includes(l.ch) ? 'ּ' : ''}ָה`);
+export const soundText = (l) => letterSound(l).slice(0, -1);
+export const letterSpeech = (l) => `${letterSound(l)}, כְּמוֹ ${l.anchor.n}`;

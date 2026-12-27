@@ -42,7 +42,7 @@ function LetterBoardVoice({ task, letters, onChange, onDone, onManual }) {
   const ch = task.letters[i];
   const heard = (r) => {
     if (r.blocked) { onManual(); return; }
-    const mark = r.ok ? (r.tries === 1 ? 'known' : 'partial') : r.heard ? 'unknown' : null; // silence marks nothing
+    const mark = r.ok ? (r.tries === 1 ? 'known' : 'partial') : r.other ? 'unknown' : null; // silence, or words the phone did not understand, mark nothing
     if (mark) onChange({ data: { letters: { ...letters, [ch]: mark } } });
     if (i + 1 < task.letters.length) setI(i + 1); else onDone();
   };

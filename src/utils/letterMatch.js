@@ -17,16 +17,32 @@ const HEARD_AS = {
 const fold = (t) => normalize(t).replace(/ט/g, 'ת').replace(/ע/g, 'א').replace(/ק/g, 'כ').replace(/(.)\1+/g, '$1');
 const nameOf = (ch) => normalize(strip(LETTERS.find((l) => l.ch === ch).name));
 
+// The sound of the letter with any vowel: "גה", "גא", "ג ג ג". Letters that sound the same count for each other.
+const SOUND = { א: 'אעה', ע: 'עאה', ה: 'הא', ב: 'ב', ו: 'ו', כ: 'כק', ק: 'קכ', ט: 'טת', ת: 'תט', ח: 'חכ', ס: 'ס', ש: 'ש' };
+function saidSound(clean, ch) {
+  const words = clean.split(' ').filter(Boolean);
+  const first = `[${SOUND[ch] || ch}]`;
+  return words.length > 0 && words.length < 6 && words.every((w) => new RegExp(`^(${first}[אהויע]{0,2})+$`).test(w) && w.length < 7);
+}
+
 function said(text, ch) {
   const clean = normalize(text);
   const words = clean.split(' ');
-  if (words.includes(ch)) return true;
+  if (words.includes(ch) || saidSound(clean, ch)) return true;
   // A word that is exactly another letter's name never counts for this one.
   const other = LETTERS.some((l) => l.ch !== ch && words.includes(nameOf(l.ch)));
   const forms = [nameOf(ch), ...(other ? [] : HEARD_AS[ch])];
   if (forms.some((f) => ` ${clean} `.includes(` ${f} `))) return true;
   if (other || clean.length < 2) return false;
   return words.some((w) => w.length > 1 && fold(w).length > 1 && fold(w) === fold(nameOf(ch)));
+}
+
+// Teaching only: the word that goes with the letter ("בית כמו בלון") or a word cut short, starting with the letter's name.
+export function nearLetter(alternatives, ch) {
+  const l = LETTERS.find((x) => x.ch === ch);
+  const word = normalize(strip(l.anchor.n)); const name = nameOf(ch);
+  if (matchLetter(alternatives, ch).other) return false;
+  return alternatives.some((a) => normalize(a).split(' ').some((w) => w === word || (name.length > 2 && w.startsWith(name))));
 }
 
 // { ok, other } – `other` is a different letter that was clearly named.

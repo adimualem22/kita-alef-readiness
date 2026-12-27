@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { letterByCh, strip } from '../data/vocab.js';
+import { letterByCh, letterSound, soundText, strip } from '../data/vocab.js';
 import { STROKES } from '../data/letterStrokes.js';
 import { checkTrace, strokeCoverage } from '../utils/traceMatch.js';
 import { saveLetter } from '../utils/letterProgress.js';
@@ -120,7 +120,7 @@ export default function WriteLesson({ letters, start = 0, onStep, onDone, onExit
   const l = letterByCh(ch);
   const help = level > 0 && misses >= 2;
   const first = useRef(true);
-  const speech = SPEECH[level](l.name);
+  const speech = SPEECH[level](letterSound(l));
 
   useEffect(() => { onStep?.(step); speakAuto(first.current ? `${INTRO} ${speech}` : speech); first.current = false; }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { alive.current = true; return () => { alive.current = false; stop(); }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -171,7 +171,7 @@ export default function WriteLesson({ letters, start = 0, onStep, onDone, onExit
   };
   const pass = (lines) => {
     setRight(true); setHint(''); sparkle(); emitCompanion('cheer');
-    if (level === LEVELS - 1) speakAuto(`כָּל הַכָּבוֹד! כְּתַבְתֶּם ${l.name} לְבַד!`);
+    if (level === LEVELS - 1) speakAuto(`כָּל הַכָּבוֹד! כְּתַבְתֶּם אֶת ${letterSound(l)} לְבַד!`);
     cross(lines, misses);
   };
   const test = (lines) => checkTrace(ch, lines, { free: level === 2 && !help });
@@ -183,7 +183,7 @@ export default function WriteLesson({ letters, start = 0, onStep, onDone, onExit
     if (r.ok) { pass(ink); return; }
     const n = misses + 1; setMisses(n); softTry(); emitCompanion('try');
     if (n >= 5) { setHint('עוד נתרגל את האות הזאת 💛'); setRight(true); setInk(STROKES[ch]); speak('עוֹד נְתַרְגֵּל אֶת הָאוֹת הַזֹּאת. מַמְשִׁיכִים!'); cross(STROKES[ch], n); return; }
-    const [t, s] = r.reason === 'lookalike' ? [`זה נראה כמו ${r.like}. ננסה ${ch}`, `זֶה דּוֹמֶה לָאוֹת ${letterByCh(r.like).name}. נְנַסֶּה אֶת הָאוֹת ${l.name}`]
+    const [t, s] = r.reason === 'lookalike' ? [`זה נראה כמו ${r.like}. ננסה ${ch}`, `זֶה דּוֹמֶה לָאוֹת ${letterSound(letterByCh(r.like))}. נְנַסֶּה אֶת הָאוֹת ${letterSound(l)}`]
       : r.reason === 'offline' ? ['לאט לאט, על הקו', 'לְאַט לְאַט, נִשְׁאָרִים עַל הַקַּו']
         : ['כמעט! חסר עוד קצת', 'כִּמְעַט! חָסֵר עוֹד קְצָת. נְנַסֶּה שׁוּב'];
     setHint(t); setInk([]);
@@ -214,7 +214,7 @@ export default function WriteLesson({ letters, start = 0, onStep, onDone, onExit
         <div className="flex items-center gap-3 rounded-3xl bg-white/90 px-4 py-2 shadow-lg">
           <div>
             <h2 className="text-xl font-extrabold text-navy-800">{TITLE[level]}</h2>
-            <p className="text-base font-bold text-navy-600">האות {strip(l.name)} {l.anchor.e}</p>
+            <p className="text-base font-bold text-navy-600">האות {soundText(l)} {l.anchor.e}</p>
           </div>
           <button type="button" onClick={() => { tapSound(); speak(speech); }} aria-label="שומעים שוב" className="tap pointer-events-auto rounded-full bg-sky-400 px-3 py-2 text-xl text-white">🔊</button>
         </div>

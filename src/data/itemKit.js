@@ -1,5 +1,5 @@
 // Builders shared by assessment data and the activity library.
-import { strip, NUM_HE, letterByCh, letterSpeech } from './vocab.js';
+import { strip, NUM_HE, letterByCh, letterSound, letterSpeech } from './vocab.js';
 
 export const wordOpt = (w, correct = false) => ({ label: strip(w.n), emoji: w.e, speechText: w.n, correct });
 
@@ -117,7 +117,7 @@ export const seqQ = (speechText, cards) => ({ kind: 'sequence', speechText, prom
 export const letterQ = (ch, others) => {
   const all = [ch, ...others].map(letterByCh);
   return {
-    kind: 'choice', speechText: `הַצְבִּיעוּ עַל הָאוֹת ${letterByCh(ch).name}`, prompt: 'הצביעו על האות',
+    kind: 'choice', speechText: `הַצְבִּיעוּ עַל הָאוֹת ${letterSound(letterByCh(ch))}`, prompt: 'הצביעו על האות',
     optionStyle: 'letters',
     options: all.map((l) => ({ label: l.ch, big: true, speechText: letterSpeech(l), correct: l.ch === ch })),
   };

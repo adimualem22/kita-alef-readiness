@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { LETTERS, letterByCh, letterSpeech, strip } from '../data/vocab.js';
+import { LETTERS, letterByCh, letterSound, letterSpeech, strip } from '../data/vocab.js';
 import { useHebrewTTS } from '../hooks/useHebrewTTS.js';
 import { getPrefs } from '../utils/prefs.js';
 import { onCompanion } from '../utils/companion.js';
@@ -106,7 +106,7 @@ export default function EggNest({ letters, start = 0, onStep, onDone, onExit, on
             <div className="valley-ask rounded-3xl bg-white/90 px-5 py-3 shadow-xl">
               <h2 className="sr-only">{strip(l.name)}</h2>
               <ScriptBox />
-              <SayLetter key={l.ch} ch={l.ch} intro={`${letterSpeech(l)}. אִמְרוּ אִתִּי: ${l.name}`} onResult={answered} />
+              <SayLetter key={l.ch} ch={l.ch} intro={`${letterSpeech(l)}. אִמְרוּ אִתִּי: ${letterSound(l)}`} onResult={answered} />
             </div>
           ) : (
             <div className="pop flex items-center gap-3 self-start rounded-3xl bg-white/90 px-6 py-3 text-4xl font-extrabold text-navy-800 shadow-xl">
