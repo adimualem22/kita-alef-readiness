@@ -13,12 +13,13 @@ import stations from '../assets/dino/stations.webp';
 import props from '../assets/dino/props.webp';
 import things from '../assets/dino/things.webp';
 import counts from '../assets/dino/counts.webp';
+import drums from '../assets/dino/drums.webp';
 import words1 from '../assets/dino/words1.webp';
 import words2 from '../assets/dino/words2.webp';
 import { W, strip as plain } from '../data/vocab.js';
 
 // Painted picture strips: equal frames side by side, all facing right.
-const STRIPS = { trex: [trex, 8], tricera: [tricera, 8], ptero: [ptero, 8], brachio: [brachio, 8], stego: [stego, 8], ankylo: [ankylo, 8], hadro: [hadro, 8], babies: [babies, 6], egg: [egg, 4], stones: [stones, 6], stations: [stations, 3], props: [props, 2], things: [things, 8], words1: [words1, 12], words2: [words2, 8], counts: [counts, 8] };
+const STRIPS = { trex: [trex, 8], tricera: [tricera, 8], ptero: [ptero, 8], brachio: [brachio, 8], stego: [stego, 8], ankylo: [ankylo, 8], hadro: [hadro, 8], babies: [babies, 6], egg: [egg, 4], stones: [stones, 6], stations: [stations, 3], props: [props, 2], things: [things, 8], words1: [words1, 12], words2: [words2, 8], counts: [counts, 8], drums: [drums, 6] };
 export const POSE = { walk: 0, jump: 4, idle: 5, listen: 6, cheer: 7 };
 // Main characters, each with a picture for every pose. The CSS class plays its steps (the pterodactyl flies).
 const MOVES = { trex: 'waddle', tricera: 'stroll', ptero: 'flap', brachio: 'stroll', stego: 'stroll', ankylo: 'stroll', hadro: 'waddle' };
@@ -41,11 +42,14 @@ export function Guide({ id, pose = 'idle' }) {
 const WORDS = {
   words1: ['balloon', 'window', 'dog', 'tree', 'horse', 'bus', 'flower', 'fish', 'cow', 'boat', 'house', 'olive'],
   words2: ['sun', 'elephant', 'rocket', 'cake', 'camel', 'port', 'apple', 'roof'],
+  counts: ['banana', 'star', 'strawberry', 'cookie', 'chick', 'bird'],
+  drums: [null, 'helicopter', 'cat', 'car', 'tv', 'chocolate'],
   things: [null, 'book', null, 'ball', null, 'chair'],
 };
 const PICTURES = Object.fromEntries(Object.entries(WORDS).flatMap(([s, keys]) => keys.map((k, i) => k && [plain(W[k].n), [s, i]]).filter(Boolean)));
 export const countSrc = [counts, words1, words2, stones, things];
 export const wordSrc = [words1, words2, things, egg];
+export const drumSrc = [drums, counts, words1];
 export function WordPicture({ label, emoji }) {
   const [s, frame] = PICTURES[label] || [];
   return s ? <Painted strip={s} frame={frame} /> : <span aria-hidden className="flex h-full w-full items-center justify-center text-5xl">{emoji}</span>;

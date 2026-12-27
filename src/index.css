@@ -170,6 +170,20 @@ button { font-family: inherit; }
 @keyframes feed-fly { 60% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(0.45); opacity: 0; } }
 .feed-fly { animation: feed-fly 0.55s ease-in both; }
 
+/* The dinosaur's drum: the picture of the word above, the drum beside the dinosaur. */
+.drum-word { left: 0; right: 0; top: max(13rem, calc(var(--h) * 0.27)); flex-direction: column; }
+.drum-picture { width: min(calc(var(--h) * 0.24), 60vw); aspect-ratio: 1; }
+.drum-beats { height: 2.5rem; }
+.drum-skin { width: min(calc(var(--h) * 0.27), 55vw); aspect-ratio: 1; left: calc(var(--h) * 0.18 + 2vw); bottom: calc(var(--h) * 0.1); }
+@keyframes drum-hit { 35% { transform: scale(1.05, 0.9); } 100% { transform: none; } }
+.drum-hit { animation: drum-hit 0.22s ease-out; transform-origin: 50% 100%; }
+@media (orientation: landscape) {
+  .drum-word { left: 5.5rem; right: 30vw; top: 0.75rem; flex-direction: row; }
+  .drum-picture { width: calc(var(--h) * 0.42); }
+  .drum-beats { width: 12.5rem; justify-content: flex-start; }
+  .drum-skin { width: calc(var(--h) * 0.46); left: calc(21vw + var(--h) * 0.3); bottom: calc(var(--h) * 0.03); }
+}
+
 /* The journey map: sizes follow the width of the map. The letter stands on the top of the stone platform. */
 .journey { container-type: inline-size; }
 .journey-sign { left: 28%; width: 45%; top: 24%; height: 20%; font-size: 17px; font-size: 4.5cqw; }

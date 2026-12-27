@@ -39,6 +39,17 @@ function note(freq, start, dur, { type = 'sine', gain = 0.18, overtone = true } 
   }
 }
 
+// A warm hand drum: a low tone that falls quickly, with a short slap on top.
+export function drumHit() {
+  const c = getCtx();
+  if (!c || !getPrefs().sfx) return;
+  const t0 = c.currentTime; const g = c.createGain(); const o = c.createOscillator();
+  o.frequency.setValueAtTime(210, t0); o.frequency.exponentialRampToValueAtTime(85, t0 + 0.13);
+  g.gain.setValueAtTime(0.5, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.4);
+  o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + 0.42);
+  note(420, 0, 0.07, { type: 'triangle', gain: 0.14, overtone: false });
+}
+
 const PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
 let last = 0;
 export function tapSound() { last = (last + 1 + Math.floor(Math.random() * 3)) % PENTA.length; note(PENTA[last], 0, 0.45); }
