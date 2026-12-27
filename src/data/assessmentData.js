@@ -195,7 +195,7 @@ const mt = (id, area, skill, items) => itemsTask(id, area, skill, mathTitles[id]
 
 const math = {
   A: [
-    mt('cnt', 'math', 'counting', [countQ('🍎', 7, 'grid', [6, 8]), countQ('⭐', 12, 'scatter', [11, 13]), countQ('🐟', 16, 'scatter', [15, 14])]),
+    mt('cnt', 'math', 'counting', [countQ('🍎', 7, 'grid', [6, 8]), countQ('⭐', 12, 'scatter', [11, 13]), countQ('🍓', 16, 'scatter', [15, 14])]),
     mt('dig', 'math', 'digits', [digitQ(7, [3, 9]), digitQ(3, [8, 5]), digitQ(10, [1, 6])]),
     mt('qty', 'math', 'quantityMatch', [qtyQ('🍓', 4, [5, 3]), qtyQ('🍪', 9, [8, 6])]),
     mt('cmp', 'math', 'comparison', [compareQ('🍎', 5, 8, 'more'), compareQ('🎈', 9, 6, 'less'), compareQ('⭐', 7, 7, 'more')]),

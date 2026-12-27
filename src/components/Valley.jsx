@@ -25,8 +25,8 @@ export default function Valley({ picture = valley, className = '', life = 1, rim
           <Guide id={hostOf(profile)} pose={pose} />
         </div>
       </div>}
-      <div className="absolute inset-x-3 top-3 z-40 flex items-center justify-between">
-        <button type="button" aria-label="חזרה להתחלה" onClick={() => { tapSound(); onExit(); }} className="tap flex h-14 w-14 items-center justify-center rounded-2xl bg-white/90 text-3xl shadow-lg">🏠</button>
+      <div className="pointer-events-none absolute inset-x-3 top-3 z-40 flex items-center justify-between">
+        <button type="button" aria-label="חזרה להתחלה" onClick={() => { tapSound(); onExit(); }} className="tap pointer-events-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white/90 text-3xl shadow-lg">🏠</button>
         <div className="flex gap-2 rounded-2xl bg-black/30 px-3 py-2" aria-hidden dir="rtl">
           {letters.map((ch) => <span key={ch} className={`flex h-9 w-9 items-center justify-center rounded-full text-xl font-extrabold ${lit.includes(ch) ? 'pop bg-[#ffcf4d] text-[#4a2c17]' : 'bg-white/25 text-white/80'}`}>{ch}</span>)}
         </div>

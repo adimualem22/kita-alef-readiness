@@ -22,7 +22,7 @@ export const numOpts = (correct, others) => [
 
 export const countQ = (emoji, n, layout, others, speechText) => ({
   kind: 'choice', speechText: speechText || 'כַּמָּה יֵשׁ כָּאן? סִפְרוּ עִם הָאֶצְבַּע.',
-  prompt: 'כמה יש כאן?', visual: { t: 'emojis', emoji, n, layout, seed: n * 7 },
+  prompt: 'כמה יש כאן?', visual: { t: 'emojis', emoji, n, layout, seed: n * 7 }, count: { emoji, n, layout },
   options: numOpts(n, others),
 });
 

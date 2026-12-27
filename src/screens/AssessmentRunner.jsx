@@ -5,6 +5,7 @@ import { getAssessmentTasks, AREAS } from '../data/assessmentData.js';
 import ItemPlayer from '../components/ItemPlayer.jsx';
 import LetterLesson from '../components/LetterLesson.jsx';
 import WriteLesson from '../components/WriteLesson.jsx';
+import FeedGame from '../components/FeedGame.jsx';
 import RhymeNest from '../components/RhymeNest.jsx';
 import ParentBar from '../components/ParentBar.jsx';
 import ParentGate from '../components/ParentGate.jsx';
@@ -81,8 +82,9 @@ export default function AssessmentRunner({ runId, startIndex, onExit }) {
     if (landCard) return <LandCard key={task.area} area={task.area} onGo={() => setShowLand(false)} />;
     if (intro) return <IntroCard key={task.id} intro={intro} onStart={() => setShowIntro(false)} />;
     if (task.kind === 'items') {
-      if (task.skill === 'rhyme') {
-        return <RhymeNest items={task.items} start={itemIndex} onItem={replay ? undefined : onItemDone} onDone={next} onSkip={replay ? next : skip} onExit={() => { stop(); onExit(); }} />;
+      const Painted = { rhyme: RhymeNest, counting: FeedGame }[task.skill];
+      if (Painted) {
+        return <Painted items={task.items} start={itemIndex} onItem={replay ? undefined : onItemDone} onDone={next} onSkip={replay ? next : skip} onExit={() => { stop(); onExit(); }} />;
       }
       if (result.done) {
         return (

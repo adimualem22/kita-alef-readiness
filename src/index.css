@@ -151,6 +151,25 @@ button { font-family: inherit; }
   .rhyme-say { left: auto; right: 2vw; top: 3.6rem; width: 38vw; max-height: calc(var(--h) - 4rem); overflow-y: auto; }
 }
 
+/* The hungry dinosaur: things to count lie on .feed-field, between the question and the dinosaur. */
+.feed { --s: max(var(--h), 163.4vw); }
+.feed .valley-pic { width: calc(var(--s) * 0.612); }
+.feed .valley-host { width: calc(var(--h) * 0.18); height: calc(var(--h) * 0.18); left: 1vw; bottom: calc(var(--h) * 0.035); }
+.feed-field { left: 0.75rem; right: 0.75rem; top: max(12.5rem, calc(var(--h) * 0.25)); bottom: calc(var(--h) * 0.225); }
+.feed-bowl { width: calc(var(--h) * 0.15); height: calc(var(--h) * 0.15); left: calc(var(--h) * 0.18 + 5vw); bottom: calc(var(--h) * 0.03); }
+.feed-stones { left: 0.75rem; right: 0.75rem; bottom: calc(var(--h) * 0.22); }
+.bowl-front { clip-path: polygon(0 44%, 8% 53%, 22% 61%, 50% 65%, 78% 61%, 92% 53%, 100% 44%, 100% 100%, 0 100%); }
+@media (orientation: landscape) {
+  .feed { --s: calc(var(--h) * 1.7); }
+  .feed .river-title { width: 26vw; }
+  .feed .valley-host { width: calc(var(--h) * 0.3); height: calc(var(--h) * 0.3); left: 20vw; }
+  .feed-field { left: 5.5rem; right: 30vw; top: 0.75rem; bottom: calc(var(--h) * 0.36); }
+  .feed-bowl { width: calc(var(--h) * 0.24); height: calc(var(--h) * 0.24); left: calc(23vw + var(--h) * 0.3); }
+  .feed-stones { left: calc(21vw + var(--h) * 0.3); right: 30vw; bottom: calc(var(--h) * 0.06); }
+}
+@keyframes feed-fly { 60% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(0.45); opacity: 0; } }
+.feed-fly { animation: feed-fly 0.55s ease-in both; }
+
 /* The journey map: sizes follow the width of the map. The letter stands on the top of the stone platform. */
 .journey { container-type: inline-size; }
 .journey-sign { left: 28%; width: 45%; top: 24%; height: 20%; font-size: 17px; font-size: 4.5cqw; }
