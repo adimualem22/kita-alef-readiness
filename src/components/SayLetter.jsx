@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { letterByCh, letterSound, letterSpeech, soundText, strip } from '../data/vocab.js';
+import { letterByCh, letterName, letterSpeech, nameText, strip } from '../data/vocab.js';
 import { useHebrewTTS } from '../hooks/useHebrewTTS.js';
 import { getPrefs } from '../utils/prefs.js';
 import { listen, recognitionSupported } from '../utils/speechRecognizer.js';
@@ -91,7 +91,7 @@ export default function SayLetter({ ch, teach = true, maxTries = 4, intro, onRes
     if (good(alts) || (teach && spoke && !named && spoken.current >= 2)) {
       setPhase('right'); setHint(''); sparkle(); emitCompanion('cheer');
       const my = (turn.current += 1);
-      await say(teach ? `נָכוֹן! ${letterSound(l)}!` : 'יוֹפִי!');
+      await say(teach ? `נָכוֹן! ${letterName(l)}!` : 'יוֹפִי!');
       if (my === turn.current) finish({ ok: true, tries: tries.current, heard: true }, 500);
       return;
     }
@@ -103,9 +103,9 @@ export default function SayLetter({ ch, teach = true, maxTries = 4, intro, onRes
       if (my === turn.current) finish({ ok: false, tries: tries.current, heard: heard.current, other: other.current }, 500);
       return;
     }
-    if (!spoke) { setHint('לא שמעתי. קצת יותר חזק!'); talkThenListen(`לֹא שָׁמַעְתִּי. ${teach ? `אִמְרוּ בְּקוֹל: ${letterSound(l)}` : 'אִמְרוּ בְּקוֹל, אֵיזוֹ אוֹת זֹאת?'}`); return; }
+    if (!spoke) { setHint('לא שמעתי. קצת יותר חזק!'); talkThenListen(`לֹא שָׁמַעְתִּי. ${teach ? `אִמְרוּ בְּקוֹל: ${letterName(l)}` : 'אִמְרוּ בְּקוֹל, אֵיזוֹ אוֹת זֹאת?'}`); return; }
     if (!teach) { setHint('עוד פעם אחת, לאט'); talkThenListen('עוֹד פַּעַם אַחַת, לְאַט. אֵיזוֹ אוֹת זֹאת?'); return; }
-    setHint(`אומרים: ${soundText(l)} כמו ${strip(l.anchor.n)}`); // a longer phrase is much easier for the phone
+    setHint(`אומרים: ${nameText(l)} כמו ${strip(l.anchor.n)}`); // a longer phrase is much easier for the phone
     talkThenListen(`עוֹד פַּעַם! אִמְרוּ אִתִּי: ${letterSpeech(l)}.`);
   };
 

@@ -1,7 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { letterByCh, letterSound, soundText, strip } from '../data/vocab.js';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { letterByCh, letterName, nameText, strip } from '../data/vocab.js';
 import { STROKES } from '../data/letterStrokes.js';
-import { checkTrace, strokeCoverage } from '../utils/traceMatch.js';
+import { checkTrace, densify, lengthOf } from '../utils/traceMatch.js';
 import { saveLetter } from '../utils/letterProgress.js';
 import { useHebrewTTS } from '../hooks/useHebrewTTS.js';
 import { emitCompanion } from '../utils/companion.js';
@@ -14,12 +14,12 @@ import Valley, { hostOf } from './Valley.jsx';
 
 const d = (line) => line.map((p, i) => `${i ? 'L' : 'M'}${p[0]} ${p[1]}`).join(' ');
 const LEVELS = 3; // 0: follow a clear line · 1: faint dots · 2: alone
-const TITLE = ['עוברים עם האצבע על הקו', 'עכשיו הקו חלש', 'עכשיו לבד!'];
+const TITLE = ['מושכים את הכדור לאורך האות', 'עכשיו הקו חלש', 'עכשיו לבד!'];
 const INTRO = 'בּוֹאוּ נִבְנֶה שְׁבִיל אֲבָנִים אֶל הַתִּינוֹק!';
 const SPEECH = [
-  (n) => `עִבְרוּ עִם הָאֶצְבַּע עַל הַקַּו שֶׁל הָאוֹת ${n}. מַתְחִילִים מֵהַנְּקֻדָּה.`,
-  (n) => `יוֹפִי! עַכְשָׁו הַקַּו חַלָּשׁ. כִּתְבוּ שׁוּב אֶת הָאוֹת ${n}.`,
-  (n) => `עַכְשָׁו לְבַד! כִּתְבוּ אֶת הָאוֹת ${n}.`,
+  (n) => `שִׂימוּ אֶצְבַּע עַל הַכַּדּוּר, וּמִשְׁכוּ אוֹתוֹ לְאֹרֶךְ הָאוֹת ${n}.`,
+  (n) => `יוֹפִי! עַכְשָׁו הַקַּו חַלָּשׁ. מִשְׁכוּ שׁוּב, וְכִתְבוּ אֶת הָאוֹת ${n}.`,
+  (n) => `עַכְשָׁו לְבַד! מִשְׁכוּ אֶת הָאֶצְבַּע, וְכִתְבוּ אֶת הָאוֹת ${n}.`,
 ];
 
 const size = (n) => `calc(var(--s) * ${n})`;
@@ -47,62 +47,162 @@ function stonesOn(lines) {
   });
 }
 
-function Pad({ ch, level, help, ink, setInk, locked, onLift }) {
-  const svg = useRef(null);
+const at = (el, e) => {
+  const r = el.getBoundingClientRect();
+  return [((e.clientX - r.left) / r.width) * 110 - 5, ((e.clientY - r.top) / r.height) * 110 - 3];
+};
+const gapOf = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const grab = (el, e) => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ } };
+
+// The board under the finger. The touches land on one plain layer that never changes while the letter is redrawn, and the
+// browser is told not to use them for scrolling: otherwise a phone takes the finger away after the first millimetre.
+function Board({ onDown, onMove, onUp, children }) {
+  const box = useRef(null);
+  useEffect(() => {
+    const el = box.current; const keep = (e) => { if (e.cancelable) e.preventDefault(); };
+    const kinds = ['touchstart', 'touchmove'];
+    kinds.forEach((k) => el.addEventListener(k, keep, { passive: false }));
+    return () => kinds.forEach((k) => el.removeEventListener(k, keep));
+  }, []);
+  const on = (fn) => (e) => fn(e, box.current);
+  return (
+    <>
+      <svg viewBox="-5 -3 110 110" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full select-none">{children}</svg>
+      <div ref={box} role="img" aria-label="לוח כתיבה" data-testid="write-pad" className="absolute inset-0 select-none" style={{ touchAction: 'none' }}
+        onPointerDown={on(onDown)} onPointerMove={on(onMove)} onPointerUp={on(onUp)} onPointerCancel={on(onUp)} />
+    </>
+  );
+}
+
+// The line the finger leaves behind: one unbroken band.
+function Line({ line }) {
+  const path = line.length > 1 ? d(line) : `${d(line)} l0.1 0`;
+  return ['#8a5a2b', '#ffd36b'].map((c, i) => <path key={c} d={path} fill="none" stroke={c} strokeWidth={i ? 8 : 11} strokeLinecap="round" strokeLinejoin="round" />);
+}
+
+const REACH = 17; // how far beside the line the finger may be (the letter box is 100 wide)
+const NEAR_END = 6; // points of the line (1.5 apart) that may be missing at its end
+const AHEAD = 14; // how much of the line one small movement may cover, so that no part can be jumped over
+
+// Guided writing: the finger pulls a ball along the letter, stroke by stroke, in the direction it is written.
+// The ball only moves with a dragging finger. It waits where the finger left it, and tapping does nothing.
+function PullPad({ ch, level, onDone, onTap, onPull }) {
+  const strokes = useMemo(() => STROKES[ch].map((s) => densify(s, 1.5)), [ch]);
+  const [pos, setPos] = useState([0, 0]); // stroke, point on it
+  const now = useRef(pos);
+  const pull = useRef(null);
+  const [held, setHeld] = useState(false);
+
+  const follow = (p) => {
+    const cur = pull.current; const [k, i] = now.current;
+    if (k >= strokes.length) return;
+    const pts = strokes[k];
+    if (!cur.on) {
+      if (gapOf(p, pts[i]) > (cur.fresh ? REACH : 9)) return;
+      cur.on = true; setHeld(true);
+    }
+    let best = i; let min = gapOf(p, pts[i]);
+    for (let j = i + 1, far = 0; j < pts.length; j += 1) {
+      far += gapOf(pts[j - 1], pts[j]);
+      if (far > AHEAD) break;
+      const g = gapOf(p, pts[j]);
+      if (g < min) { min = g; best = j; }
+    }
+    if (min > REACH || best === i) return;
+    if (!cur.moved) { cur.moved = true; onPull(); }
+    if (best >= pts.length - 1 - NEAR_END) { now.current = [k + 1, 0]; cur.on = false; cur.fresh = false; setHeld(false); tapSound(); } else now.current = [k, best];
+    setPos(now.current);
+    if (now.current[0] >= strokes.length) { pull.current = null; onDone(STROKES[ch]); }
+  };
+  const down = (e, el) => {
+    if (pull.current || now.current[0] >= strokes.length) return;
+    grab(el, e);
+    const p = at(el, e);
+    pull.current = { id: e.pointerId, last: p, on: false, fresh: true, moved: false };
+    const [k, i] = now.current;
+    if (gapOf(p, strokes[k][i]) <= REACH) { pull.current.on = true; setHeld(true); }
+  };
+  const move = (e, el) => {
+    const cur = pull.current;
+    if (!cur || cur.id !== e.pointerId) return;
+    const p = at(el, e); const from = cur.last;
+    const n = Math.max(1, Math.ceil(gapOf(from, p) / 3)); // a quick finger reports few points: walk the way between them
+    cur.last = p;
+    for (let j = 1; j <= n && pull.current; j += 1) follow([from[0] + ((p[0] - from[0]) * j) / n, from[1] + ((p[1] - from[1]) * j) / n]);
+  };
+  const up = (e) => {
+    const cur = pull.current;
+    if (!cur || cur.id !== e.pointerId) return;
+    pull.current = null; setHeld(false);
+    if (!cur.moved) onTap();
+  };
+
+  const [k, i] = pos;
+  const pts = strokes[k];
+  const ball = pts?.[i];
+  const to = pts?.[Math.min(i + 5, pts.length - 1)];
+  const strong = level !== 1;
+  return (
+    <Board onDown={down} onMove={move} onUp={up}>
+      {strong && strokes.map((s, j) => <path key={j} d={d(s)} fill="none" stroke="#fff" strokeOpacity="0.65" strokeWidth="16" strokeLinecap="round" strokeLinejoin="round" />)}
+      {STROKES[ch].map((s, j) => <path key={j} d={d(s)} fill="none" stroke={strong ? '#e8590c' : '#fff'} strokeWidth={strong ? 1.6 : 3.4} strokeDasharray={strong ? '3 3' : '0.1 6.5'} strokeLinecap="round" strokeLinejoin="round" />)}
+      {strokes.slice(0, k).map((s, j) => <Line key={j} line={s} />)}
+      {ball && i > 0 && <Line line={pts.slice(0, i + 1)} />}
+      {ball && (
+        <g data-testid="pull-ball" transform={`translate(${ball[0]} ${ball[1]}) rotate(${(Math.atan2(to[1] - ball[1], to[0] - ball[0]) * 180) / Math.PI})`}>
+          <circle r={held ? 9.5 : 7.5} fill="#16a888" stroke="#fff" strokeWidth="1.8" />
+          <path d="M-3.4 0H3M0.2 -3.2L3.6 0L0.2 3.2" fill="none" stroke="#fff" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      )}
+      {ball && !held && (
+        <text key={`${k}-${i}`} fontSize="17" x="-6" y="16" aria-hidden className="pointer-events-none motion-reduce:hidden">👆
+          <animateMotion path={d(pts.slice(i))} dur={`${Math.max(1.4, lengthOf(pts.slice(i)) / 38)}s`} repeatCount="indefinite" />
+        </text>
+      )}
+    </Board>
+  );
+}
+
+// Writing alone: the finger draws freely and leaves an unbroken line. A tap leaves nothing.
+function FreePad({ ink, setInk, onLift, onTap }) {
   const drawing = useRef(null);
-  const at = (e) => {
-    const r = svg.current.getBoundingClientRect();
-    return [((e.clientX - r.left) / r.width) * 110 - 5, ((e.clientY - r.top) / r.height) * 110 - 3];
+  const down = (e, el) => {
+    if (drawing.current) return;
+    grab(el, e);
+    drawing.current = { id: e.pointerId, before: ink, line: [at(el, e)] };
   };
-  const down = (e) => {
-    if (locked || drawing.current) return;
-    e.preventDefault();
-    try { svg.current.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
-    const lines = [...ink, [at(e)]];
-    drawing.current = { id: e.pointerId, lines };
-    setInk(lines);
-  };
-  const move = (e) => {
+  const move = (e, el) => {
     const cur = drawing.current;
     if (!cur || cur.id !== e.pointerId) return;
-    const last = cur.lines[cur.lines.length - 1]; const p = at(e); const q = last[last.length - 1];
-    if (Math.hypot(p[0] - q[0], p[1] - q[1]) < 1.2) return;
-    cur.lines = [...cur.lines.slice(0, -1), [...last, p]];
-    setInk(cur.lines);
+    const p = at(el, e);
+    if (gapOf(p, cur.line[cur.line.length - 1]) < 1.2) return;
+    cur.line = [...cur.line, p];
+    setInk([...cur.before, cur.line]);
   };
   const up = (e) => {
     const cur = drawing.current;
     if (!cur || cur.id !== e.pointerId) return;
     drawing.current = null;
-    onLift(cur.lines);
+    if (lengthOf(cur.line) < 6) { setInk(cur.before); onTap(); return; }
+    onLift([...cur.before, cur.line]);
   };
-  const strokes = STROKES[ch];
-  const guided = level === 0 || help;
-  const next = guided ? strokes.findIndex((s) => strokeCoverage(s, ink, 12) < 0.8) : -1;
+  return <Board onDown={down} onMove={move} onUp={up}>{ink.map((s, i) => <Line key={i} line={s} />)}</Board>;
+}
+
+// The finished letter turns into stepping stones, one after the other.
+function Stones({ lines }) {
   return (
-    <div className="river-pad absolute z-10">
-      <svg ref={svg} viewBox="-5 -3 110 110" role="img" aria-label="לוח כתיבה" data-testid="write-pad" className="absolute inset-0 h-full w-full touch-none select-none"
-        onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-        {guided && strokes.map((s, i) => <path key={i} d={d(s)} fill="none" stroke="#fff" strokeOpacity="0.6" strokeWidth="15" strokeLinecap="round" strokeLinejoin="round" />)}
-        {(guided || level === 1) && strokes.map((s, i) => <path key={i} d={d(s)} fill="none" stroke={guided ? '#e8590c' : '#fff'} strokeWidth={guided ? 1.6 : 3.4} strokeDasharray={guided ? '3 3' : '0.1 6.5'} strokeLinecap="round" strokeLinejoin="round" />)}
-        {ink.map((s, i) => <path key={i} d={s.length > 1 ? d(s) : `${d(s)} l0.1 0`} fill="none" stroke="#f3e3bd" strokeOpacity="0.9" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />)}
-      </svg>
-      {stonesOn(ink).map(({ id, p }, i) => (
-        <div key={id} className="stone-pop pointer-events-none absolute" style={{ width: '12.5%', height: '9.4%', left: `${((p[0] + 5) / 110) * 100 - 6.25}%`, top: `${((p[1] + 3) / 110) * 100 - 4.7}%` }}><Painted strip="stones" frame={(i * 5) % 6} /></div>
+    <div data-testid="write-pad" className="absolute inset-0">
+      {stonesOn(lines).map(({ id, p }, i) => (
+        <div key={id} className="stone-pop pointer-events-none absolute" style={{ animationDelay: `${i * 22}ms`, width: '12.5%', height: '9.4%', left: `${((p[0] + 5) / 110) * 100 - 6.25}%`, top: `${((p[1] + 3) / 110) * 100 - 4.7}%` }}><Painted strip="stones" frame={(i * 5) % 6} /></div>
       ))}
-      {next >= 0 && !locked && (
-        <svg viewBox="-5 -3 110 110" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full">
-          <circle cx={strokes[next][0][0]} cy={strokes[next][0][1]} r="5" fill="#16a888" stroke="#fff" strokeWidth="1.5" />
-          <circle key={`${ch}-${next}`} r="4" fill="#ffb020" stroke="#fff" className="motion-reduce:hidden"><animateMotion path={d(strokes[next])} dur="2.6s" repeatCount="indefinite" /></circle>
-        </svg>
-      )}
     </div>
   );
 }
 
-// Writing game at the river: the finger lays stepping stones, and over the finished letter the guide crosses to a
-// baby dinosaur that waits on the other side. Every letter is traced over a line, then over faint dots, then written alone.
-// The drawing is checked by itself; after a few tries the line comes back to help, and nobody is stuck.
+// Writing game at the river: the finger pulls a ball along the letter, the finished letter turns into stepping stones,
+// and the guide crosses them to a baby dinosaur on the other side. Every letter is pulled along a clear line, then along
+// faint dots, then written alone. Free writing is checked by itself; after two misses the line and the ball come back to help.
 export default function WriteLesson({ letters, start = 0, onStep, onDone, onExit, onSkip }) {
   const { speak, speakAuto, stop } = useHebrewTTS();
   const total = letters.length * LEVELS;
@@ -118,21 +218,23 @@ export default function WriteLesson({ letters, start = 0, onStep, onDone, onExit
   const ch = letters[Math.floor(step / LEVELS)];
   const level = step % LEVELS;
   const l = letterByCh(ch);
-  const help = level > 0 && misses >= 2;
+  const help = level === LEVELS - 1 && misses >= 2; // the line and the ball come back
   const first = useRef(true);
-  const speech = SPEECH[level](letterSound(l));
+  const speech = SPEECH[level](letterName(l));
 
   useEffect(() => { onStep?.(step); speakAuto(first.current ? `${INTRO} ${speech}` : speech); first.current = false; }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { alive.current = true; return () => { alive.current = false; stop(); }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const advance = (n = misses) => {
-    if (level === LEVELS - 1) saveLetter(ch, { wrote: n < 2 ? 'alone' : n < 5 ? 'help' : 'notyet' });
+    if (level === LEVELS - 1) saveLetter(ch, { wrote: n < 2 ? 'alone' : 'help' });
     if (step + 1 >= total) { onDone(); return; }
     setInk([]); setMisses(0); setRight(false); setHint(''); setTrip(''); setStep(step + 1);
   };
   const wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
   // The guide hops from the bank over the stones, in the order they were written, to the baby on the other side.
   const cross = async (lines, n) => {
+    await wait(calm() ? 60 : 700); // the stones come up first
+    if (!alive.current) return;
     setTrip('go');
     await wait(60);
     const el = actor.current;
@@ -171,10 +273,14 @@ export default function WriteLesson({ letters, start = 0, onStep, onDone, onExit
   };
   const pass = (lines) => {
     setRight(true); setHint(''); sparkle(); emitCompanion('cheer');
-    if (level === LEVELS - 1) speakAuto(`כָּל הַכָּבוֹד! כְּתַבְתֶּם אֶת ${letterSound(l)} לְבַד!`);
+    if (level === LEVELS - 1) speakAuto(`כָּל הַכָּבוֹד! כְּתַבְתֶּם אֶת ${letterName(l)} לְבַד!`);
     cross(lines, misses);
   };
-  const test = (lines) => checkTrace(ch, lines, { free: level === 2 && !help });
+  const guided = level < 2 || help;
+  const test = (lines) => checkTrace(ch, lines);
+  const traced = (lines) => { setInk(lines); pass(lines); };
+  // A tap is not writing: remind the child to pull.
+  const tapped = () => { setHint('לא מרימים את האצבע, מושכים!'); speak(guided ? 'שִׂימוּ אֶצְבַּע עַל הַכַּדּוּר, וּמִשְׁכוּ אוֹתוֹ בְּלִי לְהָרִים' : 'מִשְׁכוּ אֶת הָאֶצְבַּע בְּלִי לְהָרִים'); };
   // Lifting the finger passes a finished letter at once; an unfinished one just waits for the next stroke.
   const lift = (lines) => { if (!right && lines.length >= STROKES[ch].length && test(lines).ok) pass(lines); };
   const check = () => {
@@ -182,12 +288,11 @@ export default function WriteLesson({ letters, start = 0, onStep, onDone, onExit
     const r = test(ink);
     if (r.ok) { pass(ink); return; }
     const n = misses + 1; setMisses(n); softTry(); emitCompanion('try');
-    if (n >= 5) { setHint('עוד נתרגל את האות הזאת 💛'); setRight(true); setInk(STROKES[ch]); speak('עוֹד נְתַרְגֵּל אֶת הָאוֹת הַזֹּאת. מַמְשִׁיכִים!'); cross(STROKES[ch], n); return; }
-    const [t, s] = r.reason === 'lookalike' ? [`זה נראה כמו ${r.like}. ננסה ${ch}`, `זֶה דּוֹמֶה לָאוֹת ${letterSound(letterByCh(r.like))}. נְנַסֶּה אֶת הָאוֹת ${letterSound(l)}`]
-      : r.reason === 'offline' ? ['לאט לאט, על הקו', 'לְאַט לְאַט, נִשְׁאָרִים עַל הַקַּו']
+    const [t, s] = r.reason === 'lookalike' ? [`זה נראה כמו ${r.like}. ננסה ${ch}`, `זֶה דּוֹמֶה לָאוֹת ${letterName(letterByCh(r.like))}. נְנַסֶּה אֶת הָאוֹת ${letterName(l)}`]
+      : r.reason === 'offline' ? ['לאט לאט, ננסה שוב', 'לְאַט לְאַט, נְנַסֶּה שׁוּב']
         : ['כמעט! חסר עוד קצת', 'כִּמְעַט! חָסֵר עוֹד קְצָת. נְנַסֶּה שׁוּב'];
     setHint(t); setInk([]);
-    speak(n >= 2 && level > 0 ? `${s}. הִנֵּה הַקַּו, הוּא יַעֲזֹר לָנוּ` : s);
+    speak(n >= 2 ? `${s}. הִנֵּה הַקַּו, הוּא יַעֲזֹר לָנוּ` : s);
   };
 
   const nth = Math.floor(step / LEVELS);
@@ -203,7 +308,11 @@ export default function WriteLesson({ letters, start = 0, onStep, onDone, onExit
           <div className="baby-pop h-full w-full"><div className={`h-full w-full ${k === step || trip === 'there' ? 'baby-hop' : 'breathe'}`} style={{ animationDelay: `${k * -0.35}s`, animationDuration: k === step && trip !== 'there' ? '1.3s' : undefined }}><Painted strip="babies" frame={k % 6} /></div></div>
         </div>
       ))}
-      <Pad key={step} ch={ch} level={level} help={help} ink={ink} setInk={draw} locked={right} onLift={lift} />
+      <div className="river-pad absolute z-10">
+        {right ? <Stones lines={ink} /> : guided
+          ? <PullPad key={`${step}-${help}`} ch={ch} level={level} onDone={traced} onTap={tapped} onPull={() => setHint('')} />
+          : <FreePad key={step} ink={ink} setInk={draw} onLift={lift} onTap={tapped} />}
+      </div>
       {trip && (
         <div ref={actor} className="valley-host pointer-events-none absolute z-[25]" style={{ transformOrigin: '50% 100%' }}>
           <div className="h-full w-full"><div className={`h-full w-full ${trip === 'there' ? 'baby-hop' : ''}`}><Guide id={hostOf(profile)} pose={trip === 'there' ? 'cheer' : 'jump'} /></div></div>
@@ -214,14 +323,14 @@ export default function WriteLesson({ letters, start = 0, onStep, onDone, onExit
         <div className="flex items-center gap-3 rounded-3xl bg-white/90 px-4 py-2 shadow-lg">
           <div>
             <h2 className="text-xl font-extrabold text-navy-800">{TITLE[level]}</h2>
-            <p className="text-base font-bold text-navy-600">האות {soundText(l)} {l.anchor.e}</p>
+            <p className="text-base font-bold text-navy-600">האות {nameText(l)} {l.anchor.e}</p>
           </div>
           <button type="button" onClick={() => { tapSound(); speak(speech); }} aria-label="שומעים שוב" className="tap pointer-events-auto rounded-full bg-sky-400 px-3 py-2 text-xl text-white">🔊</button>
         </div>
       </div>
       <div dir="rtl" className="river-tools pointer-events-none absolute z-30 flex flex-col items-center gap-2">
         {hint && <div className="pop rounded-2xl bg-sky-50 px-4 py-2 text-lg font-bold text-navy-700 shadow-lg">💡 {hint}</div>}
-        {!right && (
+        {!right && !guided && (
           <div className="pointer-events-auto flex gap-2">
             <button type="button" aria-label="מוחקים" disabled={!ink.length} onClick={() => { tapSound(); setInk([]); }} className="tap h-14 w-14 rounded-2xl bg-white/90 text-2xl shadow-md disabled:opacity-50">🧽</button>
             <button type="button" disabled={!ink.length} onClick={check} className="tap h-14 rounded-2xl bg-mint-400 px-6 text-xl font-bold text-white shadow-md disabled:opacity-60">סיימתי ✓</button>

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { letterByCh, letterSound, letterSpeech, strip } from '../data/vocab.js';
+import { letterByCh, letterName, letterSpeech, strip } from '../data/vocab.js';
 import { useHebrewTTS } from '../hooks/useHebrewTTS.js';
 import EggNest, { babyOf } from './EggNest.jsx';
 import Painted from './Painted.jsx';
@@ -36,7 +36,7 @@ export default function LetterLesson({ letters, start = 0, onStep, onDone, onExi
     if (found) return;
     if (c === ch) { setFound(true); sparkle(); emitCompanion('cheer'); speak(`${letterSpeech(l)}!`); return; }
     setMisses(misses + 1); softTry(); emitCompanion('try');
-    speak(`זֹאת ${letterSound(letterByCh(c))}. נְחַפֵּשׂ אֶת ${letterSpeech(l)}`);
+    speak(`זֹאת ${letterName(letterByCh(c))}. נְחַפֵּשׂ אֶת ${letterSpeech(l)}`);
   };
 
   if (meeting) return <EggNest letters={letters} start={step} onStep={onStep} onDone={() => setStep(n)} onExit={onExit} onSkip={onSkip} />;

@@ -13,16 +13,6 @@ export function densify(line, gap = 3) {
   }
   return out;
 }
-const near = (p, pts, tol) => pts.some((q) => dist(p, q) <= tol);
-const share = (pts, others, tol) => (pts.length ? pts.filter((p) => near(p, others, tol)).length / pts.length : 0);
-
-export const strokeCoverage = (stroke, ink, tol) => share(densify(stroke), ink.flatMap((l) => densify(l)), tol);
-
-function compare(ch, ink, tol) {
-  const drawn = ink.flatMap((l) => densify(l));
-  const parts = STROKES[ch].map((s) => share(densify(s), drawn, tol));
-  return { cover: Math.min(...parts), onLine: share(drawn, STROKES[ch].flatMap((s) => densify(s)), tol) };
-}
 
 const box = (pts) => { const x = pts.map((p) => p[0]); const y = pts.map((p) => p[1]); return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)]; };
 // Free writing may sit elsewhere or be a bit bigger or smaller: line it up with the letter first.
@@ -66,15 +56,12 @@ function checkFree(ch, ink) {
 }
 const FREE_MAX = 19;
 
-// free = no guide on screen. Returns { ok, reason: 'missing' | 'offline' | 'lookalike' | null, like }.
-export function checkTrace(ch, ink, { free = false } = {}) {
+// Returns { ok, reason: 'missing' | 'offline' | 'lookalike' | null, like }.
+export function checkTrace(ch, ink) {
   const lines = ink.filter((l) => l.length > 1);
   if (!lines.length) return { ok: false, reason: 'missing' };
   const want = STROKES[ch].reduce((n, s) => n + lengthOf(s), 0);
   const drawn = lines.reduce((n, l) => n + lengthOf(l), 0);
   if (drawn > want * 2.6) return { ok: false, reason: 'offline' };
-  if (free) return drawn < want * 0.4 ? { ok: false, reason: 'missing' } : checkFree(ch, lines);
-  const r = compare(ch, lines, 12);
-  if (r.onLine < 0.72) return { ok: false, reason: 'offline' };
-  return r.cover < 0.8 ? { ok: false, reason: 'missing' } : { ok: true, reason: null };
+  return drawn < want * 0.4 ? { ok: false, reason: 'missing' } : checkFree(ch, lines);
 }

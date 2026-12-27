@@ -38,14 +38,14 @@ export const LETTERS = [
   { ch: 'ח', name: 'חֵית', anchor: W.cat },
   { ch: 'ט', name: 'טֵית', anchor: W.ring },
   { ch: 'י', name: 'יוֹד', anchor: W.hand },
-  { ch: 'כ', name: 'כָּף', anchor: W.dog },
+  { ch: 'כ', name: 'כַּף', anchor: W.dog },
   { ch: 'ל', name: 'לָמֶד', anchor: W.heart },
   { ch: 'מ', name: 'מֵם', anchor: W.water },
   { ch: 'נ', name: 'נוּן', anchor: W.candle },
   { ch: 'ס', name: 'סָמֶךְ', anchor: W.horse },
   { ch: 'ע', name: 'עַיִן', anchor: W.tree },
   { ch: 'פ', name: 'פֵּא', anchor: W.elephant },
-  { ch: 'צ', name: 'צָדִי', anchor: W.turtle },
+  { ch: 'צ', name: 'צַדִּיק', anchor: W.turtle },
   { ch: 'ק', name: 'קוֹף', anchor: W.monkey },
   { ch: 'ר', name: 'רֵישׁ', anchor: W.train },
   { ch: 'ש', name: 'שִׁין', anchor: W.sun },
@@ -56,9 +56,7 @@ export const LETTERS = [
 export const LETTER_GROUPS = [['א', 'ב', 'ג', 'ד'], ['ה', 'ו', 'ז', 'ח'], ['ט', 'י', 'כ', 'ל'], ['מ', 'נ', 'ס', 'ע'], ['פ', 'צ', 'ק'], ['ר', 'ש', 'ת']];
 
 export const letterByCh = (ch) => LETTERS.find((l) => l.ch === ch);
-// Children learn a letter by its sound ("גָּ"), not by its name ("גימל"). The silent ה makes a Hebrew voice read a
-// syllable: a letter standing alone would be read by its name. Names are used only in the alphabet song.
-const DOTTED = 'בגדכפת';
-export const letterSound = (l) => (l.ch === 'ש' ? 'שָׁה' : `${l.ch}${DOTTED.includes(l.ch) ? 'ּ' : ''}ָה`);
-export const soundText = (l) => letterSound(l).slice(0, -1);
-export const letterSpeech = (l) => `${letterSound(l)}, כְּמוֹ ${l.anchor.n}`;
+// The game calls every letter by its name in the alphabet ("קוֹף", "רֵישׁ"). A child may also answer with its sound.
+export const letterName = (l) => l.name;
+export const nameText = (l) => strip(l.name);
+export const letterSpeech = (l) => `${letterName(l)}, כְּמוֹ ${l.anchor.n}`;

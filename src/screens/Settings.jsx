@@ -9,7 +9,7 @@ import InstallBanner from '../components/InstallBanner.jsx';
 import { successChime } from '../utils/sfx.js';
 import { listen } from '../utils/speechRecognizer.js';
 import { matchLetter } from '../utils/letterMatch.js';
-import { LETTERS, soundText } from '../data/vocab.js';
+import { LETTERS, nameText } from '../data/vocab.js';
 import { WHY } from '../components/SayLetter.jsx';
 
 const card = 'rounded-2xl bg-white p-4 shadow-sm';
@@ -75,7 +75,7 @@ function MicSection() {
         if (!alive.current) return;
         setState('done');
         const l = LETTERS.find((x) => matchLetter(got, x.ch).ok);
-        if (got.length) setNote(l ? `✅ זוהתה האות ${l.ch} (${soundText(l)}).` : 'הטלפון שמע, אבל לא זיהה אות. מה שהוא כתב מופיע למעלה.');
+        if (got.length) setNote(l ? `✅ זוהתה האות ${l.ch} (${nameText(l)}).` : 'הטלפון שמע, אבל לא זיהה אות. מה שהוא כתב מופיע למעלה.');
         else if (WHY[code]) setNote(`⚠️ ${WHY[code]}`);
         else setNote(voice ? '⚠️ הטלפון שמע קול, אבל לא הבין מילה.' : '⚠️ הטלפון לא שמע כלום. נסו קרוב יותר ובקול חזק יותר.');
       },
