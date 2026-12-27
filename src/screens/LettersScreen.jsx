@@ -4,7 +4,7 @@ import { useBack } from '../hooks/useBack.js';
 import { useHebrewTTS } from '../hooks/useHebrewTTS.js';
 import { successChime, tapSound } from '../utils/sfx.js';
 import LetterLesson from '../components/LetterLesson.jsx';
-import WriteLesson from '../components/WriteLesson.jsx';
+import WriteLesson, { WRITE_ROUNDS } from '../components/WriteLesson.jsx';
 import PathStrip from '../components/PathStrip.jsx';
 
 // Free letter practice: choose a small group, then say and find its letters, or write them. No score is kept.
@@ -24,7 +24,7 @@ export default function LettersScreen({ write = false, onClose }) {
       <main className="mx-auto w-full max-w-lg flex-1 overflow-y-auto px-4 py-4">
         {group ? (
           <>
-            <PathStrip step={step} total={group.length * (write ? 3 : 2)} area="literacy" />
+            <PathStrip step={step} total={group.length * (write ? WRITE_ROUNDS : 2)} area="literacy" />
             <Lesson key={group[0]} onExit={back} letters={group} onStep={setStep} onDone={() => { successChime(); setGroup(null); setStep(0); }} />
           </>
         ) : (

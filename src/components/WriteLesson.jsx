@@ -5,7 +5,7 @@ import { checkTrace, densify, lengthOf } from '../utils/traceMatch.js';
 import { saveLetter } from '../utils/letterProgress.js';
 import { useHebrewTTS } from '../hooks/useHebrewTTS.js';
 import { emitCompanion } from '../utils/companion.js';
-import { softTry, sparkle, tapSound } from '../utils/sfx.js';
+import { sparkle, tapSound } from '../utils/sfx.js';
 import { useApp } from '../context/AppContext.jsx';
 import river from '../assets/dino/river.webp';
 import ScriptBox from './ScriptBox.jsx';
@@ -13,14 +13,24 @@ import Painted, { Guide } from './Painted.jsx';
 import Valley, { hostOf } from './Valley.jsx';
 
 const d = (line) => line.map((p, i) => `${i ? 'L' : 'M'}${p[0]} ${p[1]}`).join(' ');
-const LEVELS = 3; // 0: follow a clear line · 1: faint dots · 2: alone
-const TITLE = ['מושכים את הכדור לאורך האות', 'עכשיו הקו חלש', 'עכשיו לבד!'];
+// Six rounds for every letter, five of them with the ball: three on a clear line, two on faint dots. In the last one
+// the child chooses: with the ball or alone. Writing alone is an offer, never a demand, so that nobody ends up frustrated.
+export const WRITE_ROUNDS = 6;
+const LAST = WRITE_ROUNDS - 1;
+const TITLE = ['מושכים את הכדור לאורך האות', 'עוד פעם, לאט לאט', 'ועוד פעם, איזה יופי!', 'עכשיו הקו חלש', 'שוב על הקו החלש', 'איך בא לכם לכתוב?'];
 const INTRO = 'בּוֹאוּ נִבְנֶה שְׁבִיל אֲבָנִים אֶל הַתִּינוֹק!';
 const SPEECH = [
   (n) => `שִׂימוּ אֶצְבַּע עַל הַכַּדּוּר, וּמִשְׁכוּ אוֹתוֹ לְאֹרֶךְ הָאוֹת ${n}.`,
-  (n) => `יוֹפִי! עַכְשָׁו הַקַּו חַלָּשׁ. מִשְׁכוּ שׁוּב, וְכִתְבוּ אֶת הָאוֹת ${n}.`,
-  (n) => `עַכְשָׁו לְבַד! מִשְׁכוּ אֶת הָאֶצְבַּע, וְכִתְבוּ אֶת הָאוֹת ${n}.`,
+  (n) => `יוֹפִי! עוֹד פַּעַם, לְאַט לְאַט. ${n}.`,
+  (n) => `אֵיזֶה יֹפִי! מוֹשְׁכִים עוֹד פַּעַם אֶת הָאוֹת ${n}.`,
+  (n) => `כָּל הַכָּבוֹד! עַכְשָׁו הַקַּו חַלָּשׁ, וְהַכַּדּוּר עוֹזֵר. ${n}.`,
+  (n) => `נֶהְדָּר! עוֹד פַּעַם עִם הַכַּדּוּר. ${n}.`,
+  (n) => `אֵיךְ בָּא לָכֶם לִכְתֹּב אֶת הָאוֹת ${n}? עִם הַכַּדּוּר, אוֹ לְבַד?`,
 ];
+const WITH_BALL = (n) => `כּוֹתְבִים עִם הַכַּדּוּר אֶת הָאוֹת ${n}.`;
+const ALONE = (n) => `מִשְׁכוּ אֶת הָאֶצְבַּע, וְכִתְבוּ אֶת הָאוֹת ${n}. הַכַּדּוּר כָּאן אִם תִּרְצוּ עֶזְרָה.`;
+// A baby waits for every two rounds: the guide crosses the river after the second, fourth and sixth.
+const PAIRS = WRITE_ROUNDS / 2;
 
 const size = (n) => `calc(var(--s) * ${n})`;
 // Where the babies wait over the river: [distance from the middle, distance from the bottom, size].
@@ -86,7 +96,7 @@ const AHEAD = 14; // how much of the line one small movement may cover, so that 
 
 // Guided writing: the finger pulls a ball along the letter, stroke by stroke, in the direction it is written.
 // The ball only moves with a dragging finger. It waits where the finger left it, and tapping does nothing.
-function PullPad({ ch, level, onDone, onTap, onPull }) {
+function PullPad({ ch, faint, onDone, onTap, onPull }) {
   const strokes = useMemo(() => STROKES[ch].map((s) => densify(s, 1.5)), [ch]);
   const [pos, setPos] = useState([0, 0]); // stroke, point on it
   const now = useRef(pos);
@@ -141,7 +151,7 @@ function PullPad({ ch, level, onDone, onTap, onPull }) {
   const pts = strokes[k];
   const ball = pts?.[i];
   const to = pts?.[Math.min(i + 5, pts.length - 1)];
-  const strong = level !== 1;
+  const strong = !faint;
   return (
     <Board onDown={down} onMove={move} onUp={up}>
       {strong && strokes.map((s, j) => <path key={j} d={d(s)} fill="none" stroke="#fff" strokeOpacity="0.65" strokeWidth="16" strokeLinecap="round" strokeLinejoin="round" />)}
@@ -201,40 +211,43 @@ function Stones({ lines }) {
 }
 
 // Writing game at the river: the finger pulls a ball along the letter, the finished letter turns into stepping stones,
-// and the guide crosses them to a baby dinosaur on the other side. Every letter is pulled along a clear line, then along
-// faint dots, then written alone. Free writing is checked by itself; after two misses the line and the ball come back to help.
+// and the guide crosses them to a baby dinosaur on the other side. Free writing is
+// checked by itself; when it is not the letter yet, the line and the ball come back at once, with no word about a mistake.
 export default function WriteLesson({ letters, start = 0, onStep, onDone, onExit, onSkip }) {
   const { speak, speakAuto, stop } = useHebrewTTS();
-  const total = letters.length * LEVELS;
+  const total = letters.length * WRITE_ROUNDS;
   const [step, setStep] = useState(start < total ? start : 0);
   const [ink, setInk] = useState([]);
-  const [misses, setMisses] = useState(0);
+  const [way, setWay] = useState(''); // last round: '' (not chosen yet) | ball | free
   const [right, setRight] = useState(false);
   const [hint, setHint] = useState('');
   const [trip, setTrip] = useState(''); // '' | go | there
   const { profile } = useApp();
   const actor = useRef(null);
   const alive = useRef(true);
-  const ch = letters[Math.floor(step / LEVELS)];
-  const level = step % LEVELS;
+  const ch = letters[Math.floor(step / WRITE_ROUNDS)];
+  const level = step % WRITE_ROUNDS;
   const l = letterByCh(ch);
-  const help = level === LEVELS - 1 && misses >= 2; // the line and the ball come back
+  const pair = Math.floor(level / 2);
+  const asking = level === LAST && !way;
+  const guided = level < LAST || way === 'ball';
   const first = useRef(true);
-  const speech = SPEECH[level](letterName(l));
+  const speech = (way === 'ball' ? WITH_BALL : way === 'free' ? ALONE : SPEECH[level])(letterName(l));
 
   useEffect(() => { onStep?.(step); speakAuto(first.current ? `${INTRO} ${speech}` : speech); first.current = false; }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { alive.current = true; return () => { alive.current = false; stop(); }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const advance = (n = misses) => {
-    if (level === LEVELS - 1) saveLetter(ch, { wrote: n < 2 ? 'alone' : 'help' });
+  const advance = () => {
+    if (level === LAST) saveLetter(ch, { wrote: way === 'free' ? 'alone' : 'help' });
     if (step + 1 >= total) { onDone(); return; }
-    setInk([]); setMisses(0); setRight(false); setHint(''); setTrip(''); setStep(step + 1);
+    setInk([]); setWay(''); setRight(false); setHint(''); setTrip(''); setStep(step + 1);
   };
   const wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
   // The guide hops from the bank over the stones, in the order they were written, to the baby on the other side.
-  const cross = async (lines, n) => {
+  const cross = async (lines) => {
     await wait(calm() ? 60 : 700); // the stones come up first
     if (!alive.current) return;
+    if (level % 2 === 0) { await wait(700); if (alive.current) advance(); return; }
     setTrip('go');
     await wait(60);
     const el = actor.current;
@@ -247,7 +260,7 @@ export default function WriteLesson({ letters, start = 0, onStep, onDone, onExit
       const stones = stonesOn(lines); const skip = Math.max(1, Math.ceil(stones.length / 8));
       const path = stones.filter((_, i) => i % skip === 0 || i === stones.length - 1)
         .map(({ p }) => [pad.left - scene.left + ((p[0] + 5) / 110) * pad.width, pad.top - scene.top + ((p[1] + 3.5) / 110) * pad.height, 0.62]);
-      const [x, y] = NEAR[level];
+      const [x, y] = NEAR[pair];
       const stops = [home, ...path, [pic.left - scene.left + pic.width / 2 + (x - 0.075) * s, pic.bottom - scene.top - y * s, 0.55]];
       const inner = el.firstChild;
       for (let i = 1; i < stops.length && alive.current; i += 1) {
@@ -268,49 +281,48 @@ export default function WriteLesson({ letters, start = 0, onStep, onDone, onExit
     }
     if (!alive.current) return;
     setTrip('there'); sparkle();
-    await wait(level === LEVELS - 1 ? 1700 : 1000);
-    if (alive.current) advance(n);
+    await wait(level === LAST ? 1700 : 1000);
+    if (alive.current) advance();
   };
   const pass = (lines) => {
     setRight(true); setHint(''); sparkle(); emitCompanion('cheer');
-    if (level === LEVELS - 1) speakAuto(`כָּל הַכָּבוֹד! כְּתַבְתֶּם אֶת ${letterName(l)} לְבַד!`);
-    cross(lines, misses);
+    if (level === LAST) speakAuto(`כָּל הַכָּבוֹד! כְּתַבְתֶּם אֶת הָאוֹת ${letterName(l)}!`);
+    cross(lines);
   };
-  const guided = level < 2 || help;
-  const test = (lines) => checkTrace(ch, lines);
   const traced = (lines) => { setInk(lines); pass(lines); };
   // A tap is not writing: remind the child to pull.
   const tapped = () => { setHint('לא מרימים את האצבע, מושכים!'); speak(guided ? 'שִׂימוּ אֶצְבַּע עַל הַכַּדּוּר, וּמִשְׁכוּ אוֹתוֹ בְּלִי לְהָרִים' : 'מִשְׁכוּ אֶת הָאֶצְבַּע בְּלִי לְהָרִים'); };
   // Lifting the finger passes a finished letter at once; an unfinished one just waits for the next stroke.
-  const lift = (lines) => { if (!right && lines.length >= STROKES[ch].length && test(lines).ok) pass(lines); };
+  const lift = (lines) => { if (!right && lines.length >= STROKES[ch].length && checkTrace(ch, lines).ok) pass(lines); };
+  const choose = (w) => { tapSound(); setInk([]); setHint(''); setWay(w); speak((w === 'ball' ? WITH_BALL : ALONE)(letterName(l))); };
   const check = () => {
     tapSound();
-    const r = test(ink);
-    if (r.ok) { pass(ink); return; }
-    const n = misses + 1; setMisses(n); softTry(); emitCompanion('try');
-    const [t, s] = r.reason === 'lookalike' ? [`זה נראה כמו ${r.like}. ננסה ${ch}`, `זֶה דּוֹמֶה לָאוֹת ${letterName(letterByCh(r.like))}. נְנַסֶּה אֶת הָאוֹת ${letterName(l)}`]
-      : r.reason === 'offline' ? ['לאט לאט, ננסה שוב', 'לְאַט לְאַט, נְנַסֶּה שׁוּב']
-        : ['כמעט! חסר עוד קצת', 'כִּמְעַט! חָסֵר עוֹד קְצָת. נְנַסֶּה שׁוּב'];
-    setHint(t); setInk([]);
-    speak(n >= 2 ? `${s}. הִנֵּה הַקַּו, הוּא יַעֲזֹר לָנוּ` : s);
+    if (checkTrace(ch, ink).ok) { pass(ink); return; }
+    setInk([]); setWay('ball'); setHint('הכדור בא לעזור 💚');
+    speak(`יָפֶה שֶׁנִּסִּיתֶם! הַכַּדּוּר בָּא לַעֲזֹר. נִכְתֹּב יַחַד אֶת הָאוֹת ${letterName(l)}.`);
   };
 
-  const nth = Math.floor(step / LEVELS);
-  const babies = Array.from({ length: level + 1 }, (_, k) => [nth * LEVELS + k, NEAR[k]]);
-  if (nth > 0) FAR.forEach((spot, k) => babies.push([(nth - 1) * LEVELS + k, spot]));
+  const nth = Math.floor(step / WRITE_ROUNDS);
+  const babies = Array.from({ length: pair + 1 }, (_, k) => [nth * PAIRS + k, NEAR[k]]);
+  if (nth > 0) FAR.forEach((spot, k) => babies.push([(nth - 1) * PAIRS + k, spot]));
   const draw = (lines) => { if (hint) setHint(''); setInk(lines); };
 
   return (
-    <Valley picture={river} className="river" pose={trip ? null : 'listen'} arriving={!trip} key="river" letters={letters} lit={letters.slice(0, nth + (right && level === LEVELS - 1 ? 1 : 0))}
+    <Valley picture={river} className="river" pose={trip ? null : 'listen'} arriving={!trip} key="river" letters={letters} lit={letters.slice(0, nth + (right && level === LAST ? 1 : 0))}
       onExit={() => { stop(); onExit(); }} onSkip={onSkip && (() => { stop(); onSkip(); })}>
       {babies.map(([k, [x, y, w]]) => (
         <div key={k} className="absolute z-[8] transition-all duration-1000" style={{ width: size(w), height: size(w), left: `calc(50% + ${size(x - w / 2)})`, bottom: `calc(${size(y)} - var(--dy))` }}>
-          <div className="baby-pop h-full w-full"><div className={`h-full w-full ${k === step || trip === 'there' ? 'baby-hop' : 'breathe'}`} style={{ animationDelay: `${k * -0.35}s`, animationDuration: k === step && trip !== 'there' ? '1.3s' : undefined }}><Painted strip="babies" frame={k % 6} /></div></div>
+          <div className="baby-pop h-full w-full"><div className={`h-full w-full ${k === nth * PAIRS + pair || trip === 'there' ? 'baby-hop' : 'breathe'}`} style={{ animationDelay: `${k * -0.35}s`, animationDuration: k === nth * PAIRS + pair && trip !== 'there' ? '1.3s' : undefined }}><Painted strip="babies" frame={k % 6} /></div></div>
         </div>
       ))}
       <div className="river-pad absolute z-10">
-        {right ? <Stones lines={ink} /> : guided
-          ? <PullPad key={`${step}-${help}`} ch={ch} level={level} onDone={traced} onTap={tapped} onPull={() => setHint('')} />
+        {right ? <Stones lines={ink} /> : asking ? (
+          <div dir="rtl" className="flex h-full w-full items-center justify-center gap-4">
+            <button type="button" onClick={() => choose('ball')} className="tap pop flex h-32 w-32 flex-col items-center justify-center rounded-3xl bg-mint-400 text-xl font-extrabold text-white shadow-xl active:scale-95"><span aria-hidden className="text-5xl">🟢</span>עם הכדור</button>
+            <button type="button" onClick={() => choose('free')} className="tap pop flex h-32 w-32 flex-col items-center justify-center rounded-3xl bg-sun-500 text-xl font-extrabold text-white shadow-xl active:scale-95"><span aria-hidden className="text-5xl">✏️</span>לבד</button>
+          </div>
+        ) : guided
+          ? <PullPad key={`${step}-${way}`} ch={ch} faint={level === 3 || level === 4} onDone={traced} onTap={tapped} onPull={() => setHint('')} />
           : <FreePad key={step} ink={ink} setInk={draw} onLift={lift} onTap={tapped} />}
       </div>
       {trip && (
@@ -322,7 +334,7 @@ export default function WriteLesson({ letters, start = 0, onStep, onDone, onExit
         <ScriptBox />
         <div className="flex items-center gap-3 rounded-3xl bg-white/90 px-4 py-2 shadow-lg">
           <div>
-            <h2 className="text-xl font-extrabold text-navy-800">{TITLE[level]}</h2>
+            <h2 className="text-xl font-extrabold text-navy-800">{way === 'ball' ? 'כותבים עם הכדור' : way === 'free' ? 'כותבים לבד' : TITLE[level]}</h2>
             <p className="text-base font-bold text-navy-600">האות {nameText(l)} {l.anchor.e}</p>
           </div>
           <button type="button" onClick={() => { tapSound(); speak(speech); }} aria-label="שומעים שוב" className="tap pointer-events-auto rounded-full bg-sky-400 px-3 py-2 text-xl text-white">🔊</button>
@@ -330,10 +342,11 @@ export default function WriteLesson({ letters, start = 0, onStep, onDone, onExit
       </div>
       <div dir="rtl" className="river-tools pointer-events-none absolute z-30 flex flex-col items-center gap-2">
         {hint && <div className="pop rounded-2xl bg-sky-50 px-4 py-2 text-lg font-bold text-navy-700 shadow-lg">💡 {hint}</div>}
-        {!right && !guided && (
+        {!right && way === 'free' && (
           <div className="pointer-events-auto flex gap-2">
+            <button type="button" aria-label="עזרה מהכדור" onClick={() => choose('ball')} className="tap h-14 w-14 rounded-2xl bg-white/90 text-2xl shadow-md">🟢</button>
             <button type="button" aria-label="מוחקים" disabled={!ink.length} onClick={() => { tapSound(); setInk([]); }} className="tap h-14 w-14 rounded-2xl bg-white/90 text-2xl shadow-md disabled:opacity-50">🧽</button>
-            <button type="button" disabled={!ink.length} onClick={check} className="tap h-14 rounded-2xl bg-mint-400 px-6 text-xl font-bold text-white shadow-md disabled:opacity-60">סיימתי ✓</button>
+            <button type="button" disabled={!ink.length} onClick={check} className="tap h-14 whitespace-nowrap rounded-2xl bg-mint-400 px-4 text-xl font-bold text-white shadow-md disabled:opacity-60">סיימתי ✓</button>
           </div>
         )}
       </div>
