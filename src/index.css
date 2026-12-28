@@ -317,3 +317,19 @@ button { font-family: inherit; }
   .play-nest .play-loose { width: min(11cqw, 48cqh); height: min(14cqw, 61cqh); }
 }
 @media (prefers-reduced-motion: reduce) { .play-chug, .play-steam, .play-drop { animation: none; } }
+
+/* The boat of sounds. The near side of the boat is drawn again over the passengers, so they sit inside. */
+.boat-card { width: min(30cqw, 40cqh); height: min(35cqw, 46cqh); padding: 0.4rem 0.4rem 0.3rem; font-size: 1.05rem; }
+.boat { width: min(78cqw, 72cqh); aspect-ratio: 526 / 277; transform-origin: 50% 80%; }
+.boat-seat { width: 38%; aspect-ratio: 1; }
+.boat-front { clip-path: polygon(0 34%, 6% 42%, 22% 50%, 40% 51%, 58% 45%, 76% 34%, 90% 21%, 100% 10%, 100% 100%, 0 100%); }
+@keyframes boat-in { from { transform: translateX(-120vw); } to { transform: none; } }
+.boat-in { animation: boat-in 1.4s ease-out both; }
+@keyframes boat-bob { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: translateY(2.5%) rotate(1.2deg); } }
+.boat-bob { animation: boat-bob 3.6s ease-in-out infinite; }
+@keyframes boat-sail { 0%, 100% { transform: translateX(-5%) rotate(-2deg); } 50% { transform: translate(5%, 3%) rotate(2deg); } }
+.boat-sail { animation: boat-sail 3s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .boat-in, .boat-bob, .boat-sail { animation: none; } }
+/* The boat stays on the water: a wide screen shows a higher part of the picture, a tall one lifts the boat. */
+.play-river .valley-pic { bottom: calc(min(var(--s) - var(--h), var(--s) * 0.3) * -1); }
+@media (max-aspect-ratio: 3/4) { .boat-in { margin-bottom: 15cqh; } }

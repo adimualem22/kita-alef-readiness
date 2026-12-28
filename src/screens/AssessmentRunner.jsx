@@ -6,6 +6,7 @@ import ItemPlayer from '../components/ItemPlayer.jsx';
 import LetterLesson from '../components/LetterLesson.jsx';
 import SandLesson from '../components/SandLesson.jsx';
 import VolcanoGame from '../components/VolcanoGame.jsx';
+import BoatGame from '../components/play/BoatGame.jsx';
 import { PLAY } from '../components/play/index.js';
 import { RestButton, RestGate } from '../components/Rest.jsx';
 import WriteLesson, { WRITE_ROUNDS } from '../components/WriteLesson.jsx';
@@ -87,9 +88,9 @@ export default function AssessmentRunner({ runId, startIndex, onExit }) {
     if (landCard) return <LandCard key={task.area} area={task.area} onGo={() => setShowLand(false)} />;
     if (intro) return <IntroCard key={task.id} intro={intro} onStart={() => setShowIntro(false)} />;
     if (task.kind === 'items') {
-      const Painted = { rhyme: RhymeNest, counting: FeedGame, syllables: DrumGame }[task.skill];
+      const Painted = { rhyme: RhymeNest, counting: FeedGame, syllables: DrumGame, openingSound: BoatGame, closingSound: BoatGame }[task.skill];
       if (Painted) {
-        return <Painted items={task.items} start={itemIndex} onItem={replay ? undefined : onItemDone} onDone={next} onSkip={replay ? next : skip} onExit={() => { stop(); onExit(); }} />;
+        return <Painted items={task.items} end={task.skill === 'closingSound'} start={itemIndex} onItem={replay ? undefined : onItemDone} onDone={next} onSkip={replay ? next : skip} onExit={() => { stop(); onExit(); }} />;
       }
       if (result.done) {
         return (
