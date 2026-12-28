@@ -6,6 +6,7 @@ import ItemPlayer from '../components/ItemPlayer.jsx';
 import LetterLesson from '../components/LetterLesson.jsx';
 import SandLesson from '../components/SandLesson.jsx';
 import VolcanoGame from '../components/VolcanoGame.jsx';
+import { PLAY } from '../components/play/index.js';
 import { RestButton, RestGate } from '../components/Rest.jsx';
 import WriteLesson, { WRITE_ROUNDS } from '../components/WriteLesson.jsx';
 import DrumGame from '../components/DrumGame.jsx';
@@ -109,7 +110,7 @@ export default function AssessmentRunner({ runId, startIndex, onExit }) {
       );
     }
     if (lesson) {
-      const Lesson = { learn: LetterLesson, sand: SandLesson, write: WriteLesson, calm: VolcanoGame }[task.kind];
+      const Lesson = { learn: LetterLesson, sand: SandLesson, write: WriteLesson, calm: VolcanoGame, play: PLAY[task.game] }[task.kind];
       return <Lesson onExit={() => { stop(); onExit(); }} onSkip={skip} letters={task.letters} start={lessonStep} onDone={() => { complete(); next(); }}
         onStep={(step) => { setLessonStep(step); updateResult({ data: { step } }); }} />;
     }
@@ -149,7 +150,7 @@ export default function AssessmentRunner({ runId, startIndex, onExit }) {
         </div>
       </header>
       <main ref={mainRef} className="mx-auto w-full max-w-lg flex-1 overflow-y-auto px-4 py-4">
-        {!landCard && lesson ? <PathStrip step={lessonStep} total={task.letters.length * ({ learn: 2, sand: 1, calm: 1, write: WRITE_ROUNDS }[task.kind])} area={task.area} /> : !landCard && !intro && task.kind === 'items' ? <PathStrip step={result.done ? task.items.length : itemIndex} total={task.items.length} area={task.area} /> : !landCard && <div className="mb-2 flex items-end justify-between">
+        {!landCard && lesson ? <PathStrip step={lessonStep} total={task.letters.length * ({ learn: 2, sand: 1, calm: 1, play: 1, write: WRITE_ROUNDS }[task.kind])} area={task.area} /> : !landCard && !intro && task.kind === 'items' ? <PathStrip step={result.done ? task.items.length : itemIndex} total={task.items.length} area={task.area} /> : !landCard && <div className="mb-2 flex items-end justify-between">
           <Companion size={56} />
           <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-navy-600 shadow">{LANDS[task.area]?.icon} {LANDS[task.area]?.name}</span>
         </div>}

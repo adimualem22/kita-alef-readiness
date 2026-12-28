@@ -265,3 +265,55 @@ button { font-family: inherit; }
   .volcano-pic { width: 4rem; height: 4rem; }
 }
 @media (prefers-reduced-motion: reduce) { .volcano-rumble { animation: none; } }
+
+/* The short games. .play-stage is the free area between the title and the dinosaur; sizes inside follow it (cq units). */
+.play-stage { container-type: size; left: 0.75rem; right: 0.75rem; top: 12.6rem; bottom: calc(var(--h) * 0.15 + 4.6rem); }
+.play .valley-host { width: calc(var(--h) * 0.15); height: calc(var(--h) * 0.15); left: 0; bottom: 4.2rem; pointer-events: none; }
+.play-number { width: min(26cqw, 34cqh); height: min(26cqw, 34cqh); font-size: min(15cqw, 20cqh); }
+.play-emoji { font-size: 13cqw; font-size: min(var(--e, 13cqw), 20cqh); }
+.play-wagon, .play-loco { width: var(--w); height: calc(var(--w) * 1.75); flex: none; }
+.play-loco { width: calc(var(--w) * 1.25); }
+.play-rider { left: 8%; right: 8%; top: 0; height: 50%; }
+.play-box { left: 5%; right: 5%; top: 42%; height: 43%; border-radius: 0.6rem; border: 3px solid #6b4423; color: #fff; font-size: calc(var(--w) * 0.52); line-height: 1; text-shadow: 0 2px 2px rgba(0, 0, 0, 0.35); box-shadow: inset 0 0.3rem 0 rgba(255, 255, 255, 0.35); }
+.play-gap { background: #fff8e4; color: #c9862b; border-style: dashed; text-shadow: none; }
+.play-wheel { position: absolute; bottom: 0; width: calc(var(--w) * 0.28); height: calc(var(--w) * 0.28); border-radius: 50%; background: radial-gradient(circle, #f4c542 0 22%, #4a2c17 24% 62%, #7d5226 64%); }
+.play-boiler { position: absolute; left: 4%; width: 60%; top: 50%; height: 35%; border-radius: 45% 0.4rem 0.4rem 0.4rem; background: linear-gradient(#5fc58a, #2f8f5b); border: 3px solid #245c3d; }
+.play-cab { position: absolute; right: 2%; width: 42%; top: 30%; height: 55%; border-radius: 0.6rem 0.6rem 0.3rem 0.3rem; border: 3px solid #245c3d; background: linear-gradient(#e2574c 0 18%, transparent 0), radial-gradient(circle at 50% 42%, #d9f1ff 0 24%, #245c3d 26% 31%, #3ea56c 33%); }
+.play-chimney { position: absolute; left: 14%; width: 17%; top: 36%; height: 18%; background: #245c3d; border-radius: 0.3rem 0.3rem 0 0; }
+.play-steam { position: absolute; left: 12%; top: 14%; width: 24%; aspect-ratio: 1; border-radius: 50%; background: rgba(255, 255, 255, 0.85); animation: play-steam 1.6s ease-out infinite; }
+@keyframes play-steam { from { transform: translateY(60%) scale(0.4); opacity: 0.9; } to { transform: translate(40%, -90%) scale(1.3); opacity: 0; } }
+@keyframes play-chug { 0%, 100% { transform: none; } 30% { transform: translateX(-3.5%); } 60% { transform: translateX(1.5%); } }
+.play-chug { animation: play-chug 1.1s ease-in-out 3; }
+.play-egg { width: calc(var(--s) * 0.072); height: calc(var(--s) * 0.092); }
+.play-loose { width: min(16cqw, 27cqh); height: min(20.5cqw, 34.6cqh); }
+.play-who { width: min(24cqw, 30cqh); height: min(24cqw, 30cqh); }
+.play-ring { fill: none; stroke: #ff8a3c; stroke-width: 6; stroke-dasharray: 296; animation: play-ring linear both; }
+@keyframes play-ring { from { stroke-dashoffset: 296; } to { stroke-dashoffset: 0; } }
+.play-tower { width: min(46cqw, 90cqh); }
+.play-block { width: min(34cqw, 26cqh); height: 9.6cqh; flex: none; border-radius: 0.55rem; border: 3px solid rgba(70, 40, 10, 0.45); box-shadow: inset 0 0.3rem 0 rgba(255, 255, 255, 0.4); }
+.play-ghost { background: rgba(255, 255, 255, 0.65); border: 3px dashed #c9862b; }
+@keyframes play-drop { from { transform: translateY(-40cqh); } 75% { transform: scale(1.06, 0.88); } to { transform: none; } }
+.play-drop { animation: play-drop 0.45s ease-in both; }
+.play-story { width: min(52cqw, 48cqh); height: min(52cqw, 48cqh); padding: min(5cqw, 5cqh); --e: 30cqw; }
+.play-story .play-emoji { font-size: min(30cqw, 28cqh); }
+.play-face { width: min(29cqw, 40cqh); height: min(32cqw, 42cqh); font-size: min(15cqw, 20cqh); }
+.play-row { padding: 0.4rem; }
+.play-slot { width: 15.2cqw; height: min(15.2cqw, 24cqh); padding: 1cqw; }
+.play-slot .play-emoji { font-size: min(9.5cqw, 16cqh); }
+.play-card { width: min(40cqw, 56cqh); }
+.play-card-pic { width: min(30cqw, 36cqh); height: min(30cqw, 36cqh); }
+.play-card-pic .play-emoji { font-size: min(24cqw, 28cqh); }
+.play-thing { width: min(27cqw, 34cqh); height: min(27cqw, 34cqh); }
+.play-place { width: min(42cqw, 46cqh, calc(88cqw / var(--k))); aspect-ratio: 1; }
+.play-open { filter: drop-shadow(0 0 10px #ffe28a); }
+.play-put { width: 46%; aspect-ratio: 1; margin: 0 -4%; flex: none; }
+.play-put-one { width: 95%; margin: 0; }
+@media (orientation: landscape) {
+  .play-stage { left: 19vw; right: 32vw; top: 1rem; bottom: 1rem; }
+  .play .valley-host { width: calc(var(--h) * 0.34); height: calc(var(--h) * 0.34); left: 2vw; bottom: 1rem; }
+  .play .volcano-title { top: 5rem; }
+  .play-nest .play-stage { bottom: 57vh; }
+  .play-nest .play-number { width: min(24cqw, 74cqh); height: min(24cqw, 74cqh); font-size: min(14cqw, 44cqh); }
+  .play-nest .play-loose { width: min(11cqw, 48cqh); height: min(14cqw, 61cqh); }
+}
+@media (prefers-reduced-motion: reduce) { .play-chug, .play-steam, .play-drop { animation: none; } }

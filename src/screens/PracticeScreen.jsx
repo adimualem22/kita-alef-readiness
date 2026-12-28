@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext.jsx';
-import { DOMAINS, DOMAIN_ORDER } from '../data/assessmentData.js';
+import { DOMAINS, DOMAIN_ORDER, PLAY_GAMES } from '../data/assessmentData.js';
 import { pickToday } from '../utils/planEngine.js';
 import ActivityPlayer from './ActivityPlayer.jsx';
 import { StoryChapter } from '../components/StoryCards.jsx';
@@ -9,6 +9,7 @@ import Companion from '../components/Companion.jsx';
 import SpeakStage from './SpeakStage.jsx';
 import { useBack } from '../hooks/useBack.js';
 import CalmTv from '../components/CalmTv.jsx';
+import { PLAY } from '../components/play/index.js';
 import { RestGate } from '../components/Rest.jsx';
 import VolcanoGame from '../components/VolcanoGame.jsx';
 import LettersScreen from './LettersScreen.jsx';
@@ -31,9 +32,13 @@ function Card({ a, onPlay, big }) {
   );
 }
 
-function VolcanoStage({ onClose }) {
+const TILES = [...Object.entries(PLAY_GAMES).map(([id, p]) => [id, p.title, p.icon]), ['volcano', 'הר הגעש הנרגע', '🌋'], ['tv', 'פינת הרוגע', '📺']];
+
+function GameStage({ id, onClose }) {
+  const [step, setStep] = useState(0); // kept here, so a break returns to the same round
   useBack(true, onClose);
-  return <div className="child-zone"><RestGate><VolcanoGame onDone={onClose} onExit={onClose} /></RestGate></div>;
+  const Game = id === 'volcano' ? VolcanoGame : PLAY[id];
+  return <div className="child-zone"><RestGate><Game start={step} onStep={setStep} onDone={onClose} onExit={onClose} /></RestGate></div>;
 }
 
 export default function PracticeScreen({ goHome, goAlbum }) {
@@ -41,10 +46,10 @@ export default function PracticeScreen({ goHome, goAlbum }) {
   const [playing, setPlaying] = useState(null);
   const [letters, setLetters] = useState(null); // 'say' | 'sand' | 'numbers' | 'write'
   const [speaking, setSpeaking] = useState(false);
-  const [calm, setCalm] = useState(null); // 'volcano' | 'tv'
+  const [game, setGame] = useState(null); // an id from TILES
   if (letters) return <LettersScreen mode={letters} onClose={() => setLetters(null)} />;
-  if (calm === 'tv') return <CalmTv onBack={() => setCalm(null)} />;
-  if (calm === 'volcano') return <VolcanoStage onClose={() => setCalm(null)} />;
+  if (game === 'tv') return <CalmTv onBack={() => setGame(null)} />;
+  if (game) return <GameStage id={game} onClose={() => setGame(null)} />;
   if (speaking) return <SpeakStage onClose={() => setSpeaking(false)} onHome={() => { setSpeaking(false); goHome(); }} />;
   if (playing) return <ActivityPlayer activity={playing} onClose={() => setPlaying(null)} onHome={goHome} />;
   const { picks, doneToday } = pickToday(plan, logs);
@@ -109,26 +114,6 @@ export default function PracticeScreen({ goHome, goAlbum }) {
         <span className="text-3xl text-sun-500">▶</span>
       </button>
 
-      <button type="button" onClick={() => { tapSound(); setCalm('volcano'); }}
-        className="tap mb-3 flex w-full items-center gap-3 rounded-3xl border-4 border-sky-400 bg-white p-4 text-right shadow-md active:scale-[0.98]">
-        <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-sun-100 text-3xl font-extrabold text-navy-800">🌋</span>
-        <span className="flex-1">
-          <span className="block text-xl font-extrabold text-navy-800">הר הגעש הנרגע</span>
-          <span className="text-sm text-navy-600">עוזרים לדינוזאור להירגע ונושמים יחד</span>
-        </span>
-        <span className="text-3xl text-sun-500">▶</span>
-      </button>
-
-      <button type="button" onClick={() => { tapSound(); setCalm('tv'); }}
-        className="tap mb-3 flex w-full items-center gap-3 rounded-3xl border-4 border-sky-400 bg-white p-4 text-right shadow-md active:scale-[0.98]">
-        <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-sun-100 text-3xl font-extrabold text-navy-800">📺</span>
-        <span className="flex-1">
-          <span className="block text-xl font-extrabold text-navy-800">פינת הרוגע</span>
-          <span className="text-sm text-navy-600">נחים ורואים דינוזאורים</span>
-        </span>
-        <span className="text-3xl text-sun-500">▶</span>
-      </button>
-
       <button type="button" onClick={() => { tapSound(); setLetters('write'); }}
         className="tap mb-3 flex w-full items-center gap-3 rounded-3xl border-4 border-sun-400 bg-white p-4 text-right shadow-md active:scale-[0.98]">
         <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-sun-100 text-3xl font-extrabold text-navy-800">✏️</span>
@@ -148,6 +133,15 @@ export default function PracticeScreen({ goHome, goAlbum }) {
         </span>
         <span className="text-3xl text-mint-500">▶</span>
       </button>
+
+      <h2 className="mb-2 mt-1 text-lg font-extrabold text-navy-800">משחקים קצרים</h2>
+      <div className="mb-4 grid grid-cols-2 gap-2">
+        {TILES.map(([id, title, icon]) => (
+          <button key={id} type="button" onClick={() => { tapSound(); setGame(id); }} className="tap flex flex-col items-center rounded-3xl border-4 border-sky-400 bg-white p-3 text-center shadow-md active:scale-[0.98]">
+            <span className="text-4xl" aria-hidden>{icon}</span><span className="mt-1 text-lg font-extrabold leading-tight text-navy-800">{title}</span>
+          </button>
+        ))}
+      </div>
 
       <div className="mb-4 rounded-3xl bg-gradient-to-l from-sky-100 to-mint-100 p-3">
         <div className="mb-1 text-sm font-bold text-navy-700">שביל הכוכבים</div>

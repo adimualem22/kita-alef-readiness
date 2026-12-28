@@ -292,7 +292,18 @@ export const SOCIAL_ITEMS = [
 const questionnaire = (id, domain, title, icon, items, script) => ({ id, kind: 'questionnaire', domain, area: domain, skill: null, title, icon, items, parentScript: script });
 
 // Stops that teach and are never scored.
-export const LESSONS = ['learn', 'sand', 'write', 'calm'];
+export const LESSONS = ['learn', 'sand', 'write', 'calm', 'play'];
+
+// The short games (components/play), as stops on the map and as tiles in the practice screen.
+export const PLAY_GAMES = {
+  feel: { title: 'מה הדינוזאור מרגיש?', icon: '😀' },
+  turns: { title: 'תורי, תורך', icon: '🧱' },
+  morning: { title: 'הבוקר של הדינוזאור', icon: '☀️' },
+  tidy: { title: 'מסדרים את המערה', icon: '🧺' },
+  train: { title: 'רכבת המספרים', icon: '🚂' },
+  nest: { title: 'כמה ביצים בקן?', icon: '🥚' },
+};
+const playStop = (game, base) => ({ ...base, id: `play-${game}`, kind: 'play', game, letters: [0], skill: null, ...PLAY_GAMES[game] });
 
 // Letters come first: the child meets, says, fills with sand and writes all of them, then the letter tasks, and only then sounds and syllables.
 const learnLetters = LETTER_GROUPS.flatMap((letters, i) => {
@@ -303,9 +314,13 @@ const learnLetters = LETTER_GROUPS.flatMap((letters, i) => {
     { ...base, id: `sand${i + 1}`, kind: 'sand', title: `אותיות בחול ${range}`, icon: '🏖️' },
     { ...base, id: `write${i + 1}`, kind: 'write', title: `כותבים אותיות ${range}`, icon: '✏️' },
   ];
-  // A quiet stop after the first group and in the middle.
-  return i === 0 || i === 3 ? [...stops, { ...base, id: `calm${i ? 2 : 1}`, kind: 'calm', letters: [0], title: 'הר הגעש הנרגע', icon: '🌋' }] : stops;
+  // Something else after every group: a quiet stop or a short game.
+  const between = { 0: ['calm1', 'calm'], 1: ['feel'], 2: ['turns'], 3: ['calm2', 'calm'], 4: ['morning'], 5: ['tidy'] }[i];
+  if (!between) return stops;
+  const [id, kind = 'play'] = between;
+  return [...stops, kind === 'calm' ? { ...base, id, kind, letters: [0], title: 'הר הגעש הנרגע', icon: '🌋' } : playStop(id, base)];
 });
+const MATH = { domain: 'cognitive', area: 'math' };
 const sandNumbers = [[1, 2, 3, 4, 5], [6, 7, 8, 9, 10]].map((letters, i) => (
   { id: `sandNumbers${i + 1}`, kind: 'sand', domain: 'cognitive', area: 'math', skill: null, letters, title: `מספרים בחול ${letters[0]}–${letters[4]}`, icon: '🏖️' }));
 const LITERACY_ORDER = ['letters', 'pairs', 'alpha', 'syl', 'rhy', 'open', 'close', 'story', 'storyseq', 'instr'];
@@ -319,7 +334,7 @@ const orderedLiteracy = (v, results) => [...learnLetters, ...LITERACY_ORDER.filt
 export function getAssessmentTasks(version = 'A', results = null) {
   const v = version === 'B' ? 'B' : 'A';
   return [
-    ...orderedLiteracy(v, results), ...sandNumbers, ...math[v], ...motor(v),
+    ...orderedLiteracy(v, results), sandNumbers[0], playStop('nest', MATH), sandNumbers[1], playStop('train', MATH), ...math[v], ...motor(v),
     questionnaire('emotionalQ', 'emotional', 'שאלון רגשי להורים', '💛', EMOTIONAL_ITEMS, 'מלאו לפי ההתנהגות הרגילה בבית ובגן בחודש האחרון.'),
     questionnaire('socialQ', 'social', 'שאלון חברתי להורים', '🤝', SOCIAL_ITEMS, 'מלאו לפי ההתנהגות הרגילה בגן ועם חברים בחודש האחרון. מומלץ להתייעץ עם הגננת.'),
   ];
