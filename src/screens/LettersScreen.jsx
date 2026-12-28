@@ -5,6 +5,7 @@ import { useHebrewTTS } from '../hooks/useHebrewTTS.js';
 import { successChime, tapSound } from '../utils/sfx.js';
 import LetterLesson from '../components/LetterLesson.jsx';
 import SandLesson from '../components/SandLesson.jsx';
+import { RestGate } from '../components/Rest.jsx';
 import WriteLesson, { WRITE_ROUNDS } from '../components/WriteLesson.jsx';
 import PathStrip from '../components/PathStrip.jsx';
 
@@ -12,11 +13,12 @@ import PathStrip from '../components/PathStrip.jsx';
 const MODES = {
   say: { title: 'מכירים אותיות', Lesson: LetterLesson, steps: 2 },
   sand: { title: 'אותיות בחול', Lesson: SandLesson, steps: 1 },
+  numbers: { title: 'מספרים בחול', Lesson: SandLesson, steps: 1, groups: [[1, 2, 3, 4, 5], [6, 7, 8, 9, 10]] },
   write: { title: 'כותבים אותיות', Lesson: WriteLesson, steps: WRITE_ROUNDS },
 };
 
 export default function LettersScreen({ mode = 'say', onClose }) {
-  const { title, Lesson, steps } = MODES[mode];
+  const { title, Lesson, steps, groups = LETTER_GROUPS } = MODES[mode];
   const { stop } = useHebrewTTS();
   const [group, setGroup] = useState(null);
   const [step, setStep] = useState(0);
@@ -31,13 +33,13 @@ export default function LettersScreen({ mode = 'say', onClose }) {
       <main className="mx-auto w-full max-w-lg flex-1 overflow-y-auto px-4 py-4">
         {group ? (
           <>
-            <PathStrip step={step} total={group.length * steps} area="literacy" />
-            <Lesson key={group[0]} onExit={back} letters={group} onStep={setStep} onDone={() => { successChime(); setGroup(null); setStep(0); }} />
+            <PathStrip step={step} total={group.length * steps} area={mode === 'numbers' ? 'math' : 'literacy'} />
+            <RestGate><Lesson key={group[0]} onExit={back} letters={group} start={step} onStep={setStep} onDone={() => { successChime(); setGroup(null); setStep(0); }} /></RestGate>
           </>
         ) : (
           <div className="flex flex-col gap-3">
-            {LETTER_GROUPS.map((g) => (
-              <button key={g[0]} type="button" onClick={() => { tapSound(); setGroup(g); }} aria-label={`אותיות ${g.join(' ')}`}
+            {groups.map((g) => (
+              <button key={g[0]} type="button" onClick={() => { tapSound(); setGroup(g); }} aria-label={`${mode === 'numbers' ? 'מספרים' : 'אותיות'} ${g.join(' ')}`}
                 className="tap flex items-center justify-around rounded-3xl bg-white p-4 text-5xl font-extrabold text-navy-800 shadow-md active:scale-[0.98]">
                 {g.map((c) => <span key={c}>{c}</span>)}
               </button>

@@ -9,6 +9,7 @@ import { updateIfSafe } from '../utils/appUpdate.js';
 import { tapSound } from '../utils/sfx.js';
 import CharacterPicker from '../components/CharacterPicker.jsx';
 import Collection from '../components/Collection.jsx';
+import CalmTv from '../components/CalmTv.jsx';
 import JourneyMap from '../components/JourneyMap.jsx';
 import RewardWatcher from '../components/RewardWatcher.jsx';
 import { getCharacter, isCharacter } from '../data/characters.js';
@@ -27,6 +28,7 @@ export default function JourneyScreen({ goParent, goAlbum }) {
   const [factory, setFactory] = useState(false);
   const { speak } = useHebrewTTS();
   const [running, setRunning] = useState(null); // { runId, index }
+  const [resting, setResting] = useState(false);
   const [finished, setFinished] = useState(false);
   const [busy, setBusy] = useState(false);
   const active = runs.find((r) => r.status === 'in_progress');
@@ -41,7 +43,7 @@ export default function JourneyScreen({ goParent, goAlbum }) {
   const allDone = active && doneCount === tasks.length;
 
   useBack(picking && isCharacter(profile?.character), () => setPicking(false));
-  useEffect(() => { if (!running) updateIfSafe(); }, [running]);
+  useEffect(() => { if (!running && !resting) updateIfSafe(); }, [running, resting]);
   useBack(collection, () => setCollection(false));
   useBack(finished, () => setFinished(false));
   useBack(confirmReset, () => setConfirmReset(false), 3);
@@ -53,6 +55,7 @@ export default function JourneyScreen({ goParent, goAlbum }) {
       onChoose={async (id) => { await saveProfile({ ...profile, character: id }); setPicking(false); }} />;
   }
   if (collection) return <Collection onClose={() => setCollection(false)} onChangeAnimal={() => { setCollection(false); setPicking(true); }} />;
+  if (resting) return <div className="child-zone"><CalmTv back="חוזרים למפה" onBack={() => setResting(false)} /></div>;
   if (running) return <AssessmentRunner runId={running.runId} startIndex={running.index} onExit={() => { lastStop = running.index; setRunning(null); }} />;
 
   if (finished) {
@@ -102,6 +105,7 @@ export default function JourneyScreen({ goParent, goAlbum }) {
         onArrive={(i) => { lastStop = i; }} onOpen={begin} />
 
       <div className="pointer-events-none fixed inset-x-0 bottom-[5.6rem] z-20 px-6">
+        <div className="mx-auto mb-2 flex max-w-md justify-end"><button type="button" aria-label="פינת הרוגע" onClick={() => { tapSound(); setResting(true); }} className="tap pointer-events-auto h-14 w-14 rounded-full bg-white text-3xl shadow-lg">📺</button></div>
         <button type="button" disabled={busy}
           onClick={() => { if (allDone) { finish(); return; } if (!active) speak(`בּוֹאוּ נֵצֵא לַמַּסָּע עִם ${ch.nameN}!`); begin(target); }}
           className={`tap pointer-events-auto mx-auto block w-full max-w-md truncate rounded-full px-5 py-3 text-xl font-extrabold text-white shadow-lg active:scale-95 ${allDone ? 'bg-mint-500' : 'bg-sun-500'}`}>

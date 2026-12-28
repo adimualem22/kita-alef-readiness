@@ -292,18 +292,22 @@ export const SOCIAL_ITEMS = [
 const questionnaire = (id, domain, title, icon, items, script) => ({ id, kind: 'questionnaire', domain, area: domain, skill: null, title, icon, items, parentScript: script });
 
 // Stops that teach and are never scored.
-export const LESSONS = ['learn', 'sand', 'write'];
+export const LESSONS = ['learn', 'sand', 'write', 'calm'];
 
 // Letters come first: the child meets, says, fills with sand and writes all of them, then the letter tasks, and only then sounds and syllables.
 const learnLetters = LETTER_GROUPS.flatMap((letters, i) => {
   const base = { domain: 'cognitive', area: 'literacy', skill: null, letters };
   const range = `${letters[0]}–${letters[letters.length - 1]}`;
-  return [
+  const stops = [
     { ...base, id: `learn${i + 1}`, kind: 'learn', title: `מכירים אותיות ${range}`, icon: letters[0] },
     { ...base, id: `sand${i + 1}`, kind: 'sand', title: `אותיות בחול ${range}`, icon: '🏖️' },
     { ...base, id: `write${i + 1}`, kind: 'write', title: `כותבים אותיות ${range}`, icon: '✏️' },
   ];
+  // A quiet stop after the first group and in the middle.
+  return i === 0 || i === 3 ? [...stops, { ...base, id: `calm${i ? 2 : 1}`, kind: 'calm', letters: [0], title: 'הר הגעש הנרגע', icon: '🌋' }] : stops;
 });
+const sandNumbers = [[1, 2, 3, 4, 5], [6, 7, 8, 9, 10]].map((letters, i) => (
+  { id: `sandNumbers${i + 1}`, kind: 'sand', domain: 'cognitive', area: 'math', skill: null, letters, title: `מספרים בחול ${letters[0]}–${letters[4]}`, icon: '🏖️' }));
 const LITERACY_ORDER = ['letters', 'pairs', 'alpha', 'syl', 'rhy', 'open', 'close', 'story', 'storyseq', 'instr'];
 // The child says the letters in one game only, the eggs. These two older stops say them all again, so they are off the
 // map; they appear only in the results of a journey that already has them.
@@ -315,7 +319,7 @@ const orderedLiteracy = (v, results) => [...learnLetters, ...LITERACY_ORDER.filt
 export function getAssessmentTasks(version = 'A', results = null) {
   const v = version === 'B' ? 'B' : 'A';
   return [
-    ...orderedLiteracy(v, results), ...math[v], ...motor(v),
+    ...orderedLiteracy(v, results), ...sandNumbers, ...math[v], ...motor(v),
     questionnaire('emotionalQ', 'emotional', 'שאלון רגשי להורים', '💛', EMOTIONAL_ITEMS, 'מלאו לפי ההתנהגות הרגילה בבית ובגן בחודש האחרון.'),
     questionnaire('socialQ', 'social', 'שאלון חברתי להורים', '🤝', SOCIAL_ITEMS, 'מלאו לפי ההתנהגות הרגילה בגן ועם חברים בחודש האחרון. מומלץ להתייעץ עם הגננת.'),
   ];

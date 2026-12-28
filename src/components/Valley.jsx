@@ -2,6 +2,7 @@ import React from 'react';
 import { useApp } from '../context/AppContext.jsx';
 import { tapSound } from '../utils/sfx.js';
 import valley from '../assets/dino/valley.webp';
+import { RestButton } from './Rest.jsx';
 import { bobOf, DINOS, Guide } from './Painted.jsx';
 
 export const VALLEY_SRC = valley;
@@ -26,10 +27,10 @@ export default function Valley({ picture = valley, className = '', life = 1, rim
         </div>
       </div>}
       <div className="pointer-events-none absolute inset-x-3 top-3 z-40 flex items-center justify-between">
-        <button type="button" aria-label="חזרה להתחלה" onClick={() => { tapSound(); onExit(); }} className="tap pointer-events-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white/90 text-3xl shadow-lg">🏠</button>
-        <div className="flex gap-2 rounded-2xl bg-black/30 px-3 py-2" aria-hidden dir="rtl">
-          {letters.map((ch) => <span key={ch} className={`flex h-9 w-9 items-center justify-center rounded-full text-xl font-extrabold ${lit.includes(ch) ? 'pop bg-[#ffcf4d] text-[#4a2c17]' : 'bg-white/25 text-white/80'}`}>{ch}</span>)}
-        </div>
+        {onExit && <div className="flex gap-2"><button type="button" aria-label="חזרה להתחלה" onClick={() => { tapSound(); onExit(); }} className="tap pointer-events-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white/90 text-3xl shadow-lg">🏠</button><RestButton className="pointer-events-auto h-14 w-14 rounded-2xl bg-white/90 text-3xl shadow-lg" /></div>}
+        {letters.length > 0 && <div className={`flex rounded-2xl bg-black/30 py-2 ${letters.length > 4 ? 'gap-1 px-2' : 'gap-2 px-3'}`} aria-hidden dir="rtl">
+          {letters.map((ch) => <span key={ch} className={`flex ${letters.length > 4 ? 'h-8 w-8' : 'h-9 w-9'} items-center justify-center rounded-full text-xl font-extrabold ${lit.includes(ch) ? 'pop bg-[#ffcf4d] text-[#4a2c17]' : 'bg-white/25 text-white/80'}`}>{ch}</span>)}
+        </div>}
       </div>
       {onSkip && <button type="button" onClick={onSkip} className="tap absolute bottom-3 right-3 z-40 landscape:left-3 landscape:right-auto rounded-xl bg-white/75 px-3 py-2 text-xs font-bold text-slate-600 shadow">דלגו</button>}
     </div>

@@ -18,12 +18,14 @@ const IDLE = 15000; // a child who does nothing hears the instruction again
 // The child hears an instruction of 2–3 steps and carries it out by tapping, in order. The app checks by itself.
 // The order is judged only after all the steps, so a wrong tap gives nothing away. After two misses the next
 // place glows, so nobody is stuck. onDone([{ steps, score }]) – 1 alone, 0.5 after another try or hearing, 0 with glowing help.
+const kept = {}; // the round where a break began, per version
+
 export default function RoomGame({ version = 'A', onDone, onManual, onExit, onSkip }) {
   const { profile } = useApp();
   const { speak, stop } = useHebrewTTS();
   const rounds = ROUNDS[version] || ROUNDS.A;
   const animal = getCharacter(profile?.character);
-  const [round, setRound] = useState(0);
+  const [round, setRound] = useState(kept[version]?.round || 0);
   const [phase, setPhase] = useState('talk'); // talk | go | check | right
   const [taps, setTaps] = useState([]);
   const [help, setHelp] = useState(false);
@@ -32,7 +34,7 @@ export default function RoomGame({ version = 'A', onDone, onManual, onExit, onSk
   const turn = useRef(0); // only the newest talk may open the room for tapping
   const idle = useRef(0);
   const wait = useRef(0);
-  const s = useRef({ misses: 0, repeats: 0, scores: [], taps: [] }).current;
+  const s = useRef({ misses: 0, repeats: 0, scores: kept[version]?.scores || [], taps: [] }).current;
   const { steps, n } = rounds[round];
 
   // The instruction itself is always spoken: listening is the exercise. Never waits longer than 15s for the voice.
@@ -56,8 +58,8 @@ export default function RoomGame({ version = 'A', onDone, onManual, onExit, onSk
     await Promise.race([speak('יוֹפִי! בְּדִיּוּק!'), new Promise((ok) => setTimeout(ok, 4000))]);
     wait.current = setTimeout(() => {
       if (!alive.current || my !== turn.current) return;
-      if (round + 1 >= rounds.length) { onDone(s.scores); return; }
-      s.misses = 0; s.repeats = 0; setHelp(false); setRound(round + 1); tell('', rounds[round + 1]);
+      if (round + 1 >= rounds.length) { delete kept[version]; onDone(s.scores); return; }
+      s.misses = 0; s.repeats = 0; setHelp(false); kept[version] = { round: round + 1, scores: s.scores }; setRound(round + 1); tell('', rounds[round + 1]);
     }, 900);
   };
 

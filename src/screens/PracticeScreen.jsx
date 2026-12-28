@@ -7,6 +7,10 @@ import { StoryChapter } from '../components/StoryCards.jsx';
 import RewardWatcher from '../components/RewardWatcher.jsx';
 import Companion from '../components/Companion.jsx';
 import SpeakStage from './SpeakStage.jsx';
+import { useBack } from '../hooks/useBack.js';
+import CalmTv from '../components/CalmTv.jsx';
+import { RestGate } from '../components/Rest.jsx';
+import VolcanoGame from '../components/VolcanoGame.jsx';
 import LettersScreen from './LettersScreen.jsx';
 import { tapSound } from '../utils/sfx.js';
 import StickerCelebration from '../components/StickerCelebration.jsx';
@@ -27,12 +31,20 @@ function Card({ a, onPlay, big }) {
   );
 }
 
+function VolcanoStage({ onClose }) {
+  useBack(true, onClose);
+  return <div className="child-zone"><RestGate><VolcanoGame onDone={onClose} onExit={onClose} /></RestGate></div>;
+}
+
 export default function PracticeScreen({ goHome, goAlbum }) {
   const { plan, logs, runs, createStarterPlan, profile } = useApp();
   const [playing, setPlaying] = useState(null);
-  const [letters, setLetters] = useState(null); // 'say' | 'sand' | 'write'
+  const [letters, setLetters] = useState(null); // 'say' | 'sand' | 'numbers' | 'write'
   const [speaking, setSpeaking] = useState(false);
+  const [calm, setCalm] = useState(null); // 'volcano' | 'tv'
   if (letters) return <LettersScreen mode={letters} onClose={() => setLetters(null)} />;
+  if (calm === 'tv') return <CalmTv onBack={() => setCalm(null)} />;
+  if (calm === 'volcano') return <VolcanoStage onClose={() => setCalm(null)} />;
   if (speaking) return <SpeakStage onClose={() => setSpeaking(false)} onHome={() => { setSpeaking(false); goHome(); }} />;
   if (playing) return <ActivityPlayer activity={playing} onClose={() => setPlaying(null)} onHome={goHome} />;
   const { picks, doneToday } = pickToday(plan, logs);
@@ -83,6 +95,36 @@ export default function PracticeScreen({ goHome, goAlbum }) {
         <span className="flex-1">
           <span className="block text-xl font-extrabold text-navy-800">אותיות בחול</span>
           <span className="text-sm text-navy-600">ממלאים אותיות גדולות בחול צבעוני</span>
+        </span>
+        <span className="text-3xl text-sun-500">▶</span>
+      </button>
+
+      <button type="button" onClick={() => { tapSound(); setLetters('numbers'); }}
+        className="tap mb-3 flex w-full items-center gap-3 rounded-3xl border-4 border-sun-400 bg-white p-4 text-right shadow-md active:scale-[0.98]">
+        <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-sun-100 text-3xl font-extrabold text-navy-800">123</span>
+        <span className="flex-1">
+          <span className="block text-xl font-extrabold text-navy-800">מספרים בחול</span>
+          <span className="text-sm text-navy-600">ממלאים את המספרים 1 עד 10 בחול צבעוני</span>
+        </span>
+        <span className="text-3xl text-sun-500">▶</span>
+      </button>
+
+      <button type="button" onClick={() => { tapSound(); setCalm('volcano'); }}
+        className="tap mb-3 flex w-full items-center gap-3 rounded-3xl border-4 border-sky-400 bg-white p-4 text-right shadow-md active:scale-[0.98]">
+        <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-sun-100 text-3xl font-extrabold text-navy-800">🌋</span>
+        <span className="flex-1">
+          <span className="block text-xl font-extrabold text-navy-800">הר הגעש הנרגע</span>
+          <span className="text-sm text-navy-600">עוזרים לדינוזאור להירגע ונושמים יחד</span>
+        </span>
+        <span className="text-3xl text-sun-500">▶</span>
+      </button>
+
+      <button type="button" onClick={() => { tapSound(); setCalm('tv'); }}
+        className="tap mb-3 flex w-full items-center gap-3 rounded-3xl border-4 border-sky-400 bg-white p-4 text-right shadow-md active:scale-[0.98]">
+        <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-sun-100 text-3xl font-extrabold text-navy-800">📺</span>
+        <span className="flex-1">
+          <span className="block text-xl font-extrabold text-navy-800">פינת הרוגע</span>
+          <span className="text-sm text-navy-600">נחים ורואים דינוזאורים</span>
         </span>
         <span className="text-3xl text-sun-500">▶</span>
       </button>

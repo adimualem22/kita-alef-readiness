@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useBack } from '../hooks/useBack.js';
 import * as db from '../utils/storageDB.js';
+import { RestButton, RestGate } from '../components/Rest.jsx';
 import PathStrip from '../components/PathStrip.jsx';
 import { SKILLS } from '../data/assessmentData.js';
 import Companion from '../components/Companion.jsx';
@@ -42,10 +43,10 @@ function Done({ activity, photo, onSaved }) {
   );
 }
 
-function GameBody({ activity, startIndex, onFinish }) {
+function GameBody({ activity, startIndex, onStep, onFinish }) {
   const [i, setI] = useState(startIndex || 0);
   const items = activity.game.items;
-  const advance = (n) => { setI(n); db.setMeta('practiceDraft', { activityId: activity.id, itemIndex: n }).catch(() => {}); };
+  const advance = (n) => { setI(n); onStep(n); db.setMeta('practiceDraft', { activityId: activity.id, itemIndex: n }).catch(() => {}); };
   return (
     <>
       <PathStrip step={i} total={items.length} area={SKILLS[activity.skill]?.area} />
@@ -130,11 +131,12 @@ export default function ActivityPlayer({ activity, onClose, onHome }) {
   useBack(true, () => { stop(); onClose(); });
   const dom = DOMAINS[activity.domain];
   return (
-    <div className="child-zone fixed inset-0 z-40 flex flex-col bg-[#fff6ee]">
+    <RestGate><div className="child-zone fixed inset-0 z-40 flex flex-col bg-[#fff6ee]">
       <header className="border-b border-sun-200 bg-sun-100 px-3 py-2">
         <div className="flex items-center gap-2">
           <button type="button" onClick={() => { stop(); onHome(); }} className="tap rounded-xl bg-white px-3 py-2 text-sm font-bold text-navy-700 shadow">🏠 חזרה להתחלה</button>
           <button type="button" onClick={() => { stop(); onClose(); }} className="tap flex-1 rounded-xl bg-white px-2 py-2 text-xs font-bold text-navy-700 shadow">⏸ שמור וצא להפסקה</button>
+          {isGame && !finished && <RestButton className="rounded-xl bg-white px-3 text-2xl shadow" />}
           <span className="rounded-full px-2 py-1 text-xs font-bold text-white" style={{ background: dom.color }}>{dom.short}</span>
         </div>
         <div className="mt-1 truncate text-center text-sm font-bold text-navy-700">{activity.icon} {activity.title}</div>
@@ -147,11 +149,11 @@ export default function ActivityPlayer({ activity, onClose, onHome }) {
           <>
             {!isGame && (<><ScriptBox /><div className="mb-4 flex justify-center"><ReadAgainButton text={activity.speechText} /></div></>)}
             {isGame
-              ? (<><p className="mb-3 rounded-2xl bg-white p-3 text-center text-sm text-navy-700 shadow">💬 {activity.parentScript}</p><GameBody activity={activity} startIndex={startIndex} onFinish={finish} /></>)
+              ? (<><p className="mb-3 rounded-2xl bg-white p-3 text-center text-sm text-navy-700 shadow">💬 {activity.parentScript}</p><GameBody activity={activity} startIndex={startIndex} onStep={setStartIndex} onFinish={finish} /></>)
               : <MissionBody activity={activity} photo={photo} setPhoto={setPhoto} onFinish={finish} />}
           </>
         )}
       </main>
-    </div>
+    </div></RestGate>
   );
 }

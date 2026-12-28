@@ -1,11 +1,14 @@
 // Draws kinetic sand on a canvas. Units: the letter box of letterStrokes.js, shifted into a 110 × 110 tray.
-import { STROKES } from '../data/letterStrokes.js';
+import { DIGIT_STROKES } from '../data/digitStrokes.js';
+import { STROKES as LETTER_STROKES } from '../data/letterStrokes.js';
+
+const STROKES = { ...LETTER_STROKES, ...DIGIT_STROKES };
 
 export const TRAY = 660; // canvas pixels
 const K = TRAY / 110;
 const FINGER = 11; // radius of one handful, in tray units
 const WIDE = 23;
-const NARROW = { ה: 19, ק: 19 }; // letters with a small gap that must stay open
+const NARROW = { ה: 19, ק: 19, 6: 19, 8: 18, 9: 19, 10: 18 }; // shapes with a small gap that must stay open
 
 export const SANDS = [
   { id: 'pink', name: 'ורוד', nameN: 'וָרֹד', rgb: [240, 98, 146] },

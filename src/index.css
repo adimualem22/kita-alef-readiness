@@ -87,6 +87,7 @@ button { font-family: inherit; }
 /* Dinosaur valley: --s is the height of the picture, --up the height at which the talking egg floats. */
 .valley { --h: 100vh; --s: max(var(--h), 177.8vw); --top: 4.8rem; --up: min(var(--s) * 0.6, var(--h) - var(--s) * 0.3 - var(--top)); direction: ltr; }
 @supports (height: 1dvh) { .valley { --h: 100dvh; } }
+.valley { overflow: clip; }
 .valley-back { filter: blur(14px) brightness(0.85); transform: scale(1.08); }
 .valley-pic { height: var(--s); width: calc(var(--s) * 0.5625); }
 .valley-rim { clip-path: polygon(20% 71%, 32% 72.4%, 35% 74.8%, 40% 76.6%, 50% 77.4%, 60% 76.8%, 65% 75.2%, 68% 72.4%, 80% 71%, 80% 87%, 20% 87%); }
@@ -208,8 +209,59 @@ button { font-family: inherit; }
   .sand { --t: calc(var(--h) - 3rem); }
   .sand-tray { top: 1.5rem; left: calc(44% - var(--t) / 2); }
   .sand-title { left: auto; right: 2vw; top: 5rem; width: 28vw; }
-  .sand-colors { left: auto; right: 2vw; top: auto; bottom: 5rem; width: 28vw; }
+  .sand-colors { left: auto; right: 2vw; top: auto; bottom: 4.6rem; width: 28vw; }
+  .sand-pile { width: 2.5rem; height: 2.5rem; }
   .sand-next { right: 2vw; width: 28vw; }
   .sand .valley-host { width: calc(var(--h) * 0.3); height: calc(var(--h) * 0.3); left: 5vw; }
 }
 @media (prefers-reduced-motion: reduce) { .sand-jiggle { animation: none; } }
+
+/* The calm corner: a big television in the cave. --tv is the side of its square picture, the glass sits inside it. */
+.calm { --tv: min(118vw, calc(var(--h) - 20rem)); }
+.calm-tv { width: var(--tv); height: var(--tv); left: calc(50% - var(--tv) * 0.42); top: 8.5rem; }
+.calm-screen { left: 13.4%; width: 57%; top: 38.6%; height: 45.6%; border-radius: 13% / 16%; background: #a9d3e6; box-shadow: inset 0 0 1.2rem rgba(10, 20, 40, 0.55); }
+.calm-screen::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(130deg, rgba(255, 255, 255, 0.35), transparent 32%); box-shadow: inset 0 0 1.2rem rgba(10, 20, 40, 0.5); }
+.calm-land { width: 190%; left: -45%; bottom: -185%; }
+.calm-walk { width: 46%; aspect-ratio: 1; bottom: 1%; animation: calm-walk 13s linear both; }
+@keyframes calm-walk { from { left: -48%; } to { left: 102%; } }
+.calm-lights { left: 0; right: 0; top: calc(8.5rem + var(--tv) + 0.5rem); }
+.calm-title { left: 0.75rem; right: 0.75rem; top: 0.75rem; }
+.calm-next { left: 0; right: 0; bottom: 0.9rem; }
+.calm .valley-host { width: calc(var(--h) * 0.15); height: calc(var(--h) * 0.15); left: 2vw; bottom: 4.8rem; }
+@media (orientation: landscape) {
+  .calm { --tv: calc(var(--h) * 1.02); }
+  .calm-tv { top: calc(var(--h) * -0.08); left: calc(42% - var(--tv) * 0.42); }
+  .calm-lights { top: auto; bottom: 0.6rem; right: 24%; }
+  .calm-title { left: auto; right: 2vw; width: 26vw; }
+  .calm-next { left: auto; right: 2vw; width: 26vw; flex-direction: column; }
+  .calm .valley-host { left: 1vw; bottom: 1rem; width: calc(var(--h) * 0.3); height: calc(var(--h) * 0.3); }
+}
+
+/* The volcano that calms down. --v is the side of the volcano's picture. */
+.volcano { --v: min(80vw, calc(var(--h) * 0.42)); }
+.volcano-hill { width: var(--v); height: var(--v); left: calc(50% - var(--v) / 2); top: 12rem; }
+.volcano-glow { background: radial-gradient(circle at 50% 32%, rgba(255, 120, 40, 0.85), rgba(255, 150, 60, 0) 62%); transform: scale(1.35); }
+.volcano-air { inset: 4%; }
+@keyframes volcano-first { from { transform: scale(0.55); } to { transform: scale(1); } }
+@keyframes volcano-rumble { 0%, 100% { transform: none; } 50% { transform: translateX(1.2%) rotate(0.5deg); } }
+.volcano-rumble { animation: volcano-rumble 0.5s ease-in-out infinite; }
+.volcano-title { left: 0.75rem; right: 0.75rem; top: 4.9rem; }
+.volcano-title > [role=note], .calm-title > [role=note] { margin: 0; padding: 0.2rem 0.75rem; }
+.volcano-title > [role=note] > :first-child, .calm-title > [role=note] > :first-child { display: none; }
+.volcano-title > [role=note] > :last-child, .calm-title > [role=note] > :last-child { font-size: 0.85rem; line-height: 1.3; }
+.volcano .valley-host { bottom: 5rem; }
+.volcano-wish { width: 6.5rem; height: 6.5rem; left: calc(1vw + var(--h) * 0.17); bottom: calc(5rem + var(--h) * 0.08); }
+.volcano-dots { left: 0; right: 0; top: calc(12rem + var(--v) + 1rem); }
+.volcano-picks { left: 0; right: 0; bottom: calc(5rem + var(--h) * 0.19); }
+.volcano-pic { width: 5.2rem; height: 5.2rem; }
+@media (orientation: landscape) {
+  .volcano { --v: calc(var(--h) * 0.62); }
+  .volcano-hill { top: 4.2rem; left: calc(46% - var(--v) / 2); }
+  .volcano .valley-host { left: 2vw; bottom: 3.6rem; }
+  .volcano-title { left: auto; right: 2vw; top: 1rem; width: 28vw; }
+  .volcano-wish { left: auto; right: 12vw; bottom: 5.4rem; width: 6rem; height: 6rem; }
+  .volcano-dots { top: auto; bottom: 1.2rem; right: 8%; }
+  .volcano-picks { left: auto; right: 2vw; bottom: 1rem; width: 34vw; gap: 0.4rem; }
+  .volcano-pic { width: 4rem; height: 4rem; }
+}
+@media (prefers-reduced-motion: reduce) { .volcano-rumble { animation: none; } }

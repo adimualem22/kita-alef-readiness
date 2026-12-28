@@ -5,6 +5,8 @@ import { getAssessmentTasks, LESSONS, AREAS } from '../data/assessmentData.js';
 import ItemPlayer from '../components/ItemPlayer.jsx';
 import LetterLesson from '../components/LetterLesson.jsx';
 import SandLesson from '../components/SandLesson.jsx';
+import VolcanoGame from '../components/VolcanoGame.jsx';
+import { RestButton, RestGate } from '../components/Rest.jsx';
 import WriteLesson, { WRITE_ROUNDS } from '../components/WriteLesson.jsx';
 import DrumGame from '../components/DrumGame.jsx';
 import FeedGame from '../components/FeedGame.jsx';
@@ -107,8 +109,8 @@ export default function AssessmentRunner({ runId, startIndex, onExit }) {
       );
     }
     if (lesson) {
-      const Lesson = { learn: LetterLesson, sand: SandLesson, write: WriteLesson }[task.kind];
-      return <Lesson onExit={() => { stop(); onExit(); }} onSkip={skip} letters={task.letters} start={startStep} onDone={() => { complete(); next(); }}
+      const Lesson = { learn: LetterLesson, sand: SandLesson, write: WriteLesson, calm: VolcanoGame }[task.kind];
+      return <Lesson onExit={() => { stop(); onExit(); }} onSkip={skip} letters={task.letters} start={lessonStep} onDone={() => { complete(); next(); }}
         onStep={(step) => { setLessonStep(step); updateResult({ data: { step } }); }} />;
     }
     if (task.kind === 'letterBoard') return <LetterBoardTask task={task} result={result} onChange={updateResult} onDone={() => { complete(); next(); }} />;
@@ -133,11 +135,12 @@ export default function AssessmentRunner({ runId, startIndex, onExit }) {
   };
 
   return (
-    <div className="child-zone fixed inset-0 z-40 flex flex-col bg-[#fff6ee]">
+    <RestGate><div className="child-zone fixed inset-0 z-40 flex flex-col bg-[#fff6ee]">
       <header className="border-b border-sun-200 bg-sun-100 px-3 py-2 no-print">
         <div className="flex items-center gap-2">
           <button type="button" onClick={() => { stop(); onExit(); }} className="tap rounded-xl bg-white px-3 py-2 text-sm font-bold text-navy-700 shadow">🏠 חזרה להתחלה</button>
           <button type="button" onClick={() => { stop(); onExit(); }} className="tap flex-1 rounded-xl bg-white px-2 py-2 text-xs font-bold text-navy-700 shadow">⏸ שמור וצא להפסקה</button>
+          <RestButton className="rounded-xl bg-white px-3 text-2xl shadow" />
           <button type="button" onClick={skip} className="tap rounded-xl bg-white px-3 py-2 text-xs font-bold text-slate-500 shadow">דלגו</button>
         </div>
         <div className="mt-1 text-center">
@@ -146,7 +149,7 @@ export default function AssessmentRunner({ runId, startIndex, onExit }) {
         </div>
       </header>
       <main ref={mainRef} className="mx-auto w-full max-w-lg flex-1 overflow-y-auto px-4 py-4">
-        {!landCard && lesson ? <PathStrip step={lessonStep} total={task.letters.length * ({ learn: 2, sand: 1, write: WRITE_ROUNDS }[task.kind])} area={task.area} /> : !landCard && !intro && task.kind === 'items' ? <PathStrip step={result.done ? task.items.length : itemIndex} total={task.items.length} area={task.area} /> : !landCard && <div className="mb-2 flex items-end justify-between">
+        {!landCard && lesson ? <PathStrip step={lessonStep} total={task.letters.length * ({ learn: 2, sand: 1, calm: 1, write: WRITE_ROUNDS }[task.kind])} area={task.area} /> : !landCard && !intro && task.kind === 'items' ? <PathStrip step={result.done ? task.items.length : itemIndex} total={task.items.length} area={task.area} /> : !landCard && <div className="mb-2 flex items-end justify-between">
           <Companion size={56} />
           <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-navy-600 shadow">{LANDS[task.area]?.icon} {LANDS[task.area]?.name}</span>
         </div>}
@@ -154,6 +157,6 @@ export default function AssessmentRunner({ runId, startIndex, onExit }) {
         {body()}
       </main>
       {showBar && <ParentBar result={result} onChange={updateResult} />}
-    </div>
+    </div></RestGate>
   );
 }

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useBack } from '../hooks/useBack.js';
 import { useApp } from '../context/AppContext.jsx';
 import { useHebrewTTS } from '../hooks/useHebrewTTS.js';
+import { RestButton, RestGate } from '../components/Rest.jsx';
 import ScriptBox from '../components/ScriptBox.jsx';
 import { PRACTICE_RATINGS } from '../data/practiceLabels.js';
 import { successChime, sparkle, softTry, tapSound } from '../utils/sfx.js';
@@ -342,11 +343,12 @@ export default function SpeakStage({ onClose, onHome }) {
   useBack(true, () => exit(onClose));
 
   return (
-    <div className="child-zone fixed inset-0 z-40 flex flex-col bg-[#fff6ee]">
+    <RestGate><div className="child-zone fixed inset-0 z-40 flex flex-col bg-[#fff6ee]">
       <header className="border-b border-sun-200 bg-sun-100 px-3 py-2">
         <div className="flex items-center gap-2">
           <button type="button" onClick={() => exit(onHome)} className="tap rounded-xl bg-white px-3 py-2 text-sm font-bold text-navy-700 shadow">🏠 חזרה להתחלה</button>
           <button type="button" onClick={() => exit(onClose)} className="tap flex-1 rounded-xl bg-white px-2 py-2 text-xs font-bold text-navy-700 shadow">⏸ יוצאים להפסקה</button>
+          <RestButton className="rounded-xl bg-white px-3 text-2xl shadow" />
         </div>
         <div className="mt-1 text-center text-sm font-bold text-navy-700">🎤 מדברים בקול</div>
       </header>
@@ -381,6 +383,6 @@ export default function SpeakStage({ onClose, onHome }) {
           </>
         )}
       </main>
-    </div>
+    </div></RestGate>
   );
 }
