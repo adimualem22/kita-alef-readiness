@@ -1,6 +1,7 @@
 // Local scoring + rule engine (works with no API key).
 import { getAssessmentTasks, SKILLS, DOMAINS, DOMAIN_ORDER, RATINGS, MOTOR_OBSERVATION } from '../data/assessmentData.js';
 import { activitiesForSkill, LIBRARY } from '../data/activityLibrary.js';
+import { getPrefs } from './prefs.js';
 
 export const STATUS = { ok: 'תואם למצופה בסוף גן חובה', progress: 'בתהליך התפתחות', needs: 'דורש חיזוק' };
 export const statusFor = (score) => (score >= 70 ? STATUS.ok : score >= 45 ? STATUS.progress : STATUS.needs);
@@ -8,8 +9,10 @@ export const statusTone = (status) => (status === STATUS.ok ? 'ok' : status === 
 const ratingValue = (id) => RATINGS.find((r) => r.id === id)?.value ?? null;
 const avg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
 
+const SAID = { alone: 1, help: 0.5, notyet: 0 };
+
 export function computeScores(run) {
-  const tasks = getAssessmentTasks(run.itemSetVersion);
+  const tasks = getAssessmentTasks(run.itemSetVersion, run.taskResults);
   const bucket = {};
   const add = (skill, v) => { if (skill && v != null) (bucket[skill] ||= []).push(v); };
   const q = run.parentQuestionnaire || {};
@@ -21,6 +24,10 @@ export function computeScores(run) {
       continue;
     }
     if (!r || r.skipped || !r.done) continue;
+    if (t.kind === 'learn' && !run.taskResults.letters?.done) { // letter names: what the eggs heard
+      add('letterNames', avg(t.letters.map((ch) => SAID[getPrefs().letters?.[ch]?.said]).filter((x) => x != null)));
+      continue;
+    }
     const rating = ratingValue(r.rating);
     if (t.kind === 'items') {
       const autos = (r.items || []).map((i) => i?.auto).filter((x) => x != null);

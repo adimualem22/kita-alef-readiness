@@ -22,7 +22,7 @@ export function pickToday(plan, logs, now = Date.now(), n = 2) {
   const today = new Date(now).toDateString();
   const doneToday = logs.filter((l) => dayKey(l.completedAt) === today).length;
   const learningLetters = plan.activities.some((a) => a.status === 'active' && a.skill === 'letterNames');
-  const scored = plan.activities.filter((a) => a.status === 'active').map((a) => {
+  const scored = plan.activities.filter((a) => a.status === 'active' && a.skill !== 'alphabetSeq').map((a) => {
     const d = daysSince(a.lastDoneAt, now);
     const stale = d == null ? 56 : Math.min(d, 7) * 8;
     const doneNow = dayKey(a.lastDoneAt) === today ? -200 : 0;

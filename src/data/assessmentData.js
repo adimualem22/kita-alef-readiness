@@ -305,12 +305,17 @@ const learnLetters = LETTER_GROUPS.flatMap((letters, i) => {
   ];
 });
 const LITERACY_ORDER = ['letters', 'pairs', 'alpha', 'syl', 'rhy', 'open', 'close', 'story', 'storyseq', 'instr'];
-const orderedLiteracy = (v) => [...learnLetters, ...LITERACY_ORDER.map((id) => literacy[v].find((t) => t.id === id))];
+// The child says the letters in one game only, the eggs. These two older stops say them all again, so they are off the
+// map; they appear only in the results of a journey that already has them.
+const RETIRED = ['letters', 'alpha'];
+const orderedLiteracy = (v, results) => [...learnLetters, ...LITERACY_ORDER.filter((id) => !RETIRED.includes(id) || results?.[id]?.done)
+  .map((id) => literacy[v].find((t) => t.id === id))];
 
-export function getAssessmentTasks(version = 'A') {
+// The map passes only the version. Reports also pass the journey's results.
+export function getAssessmentTasks(version = 'A', results = null) {
   const v = version === 'B' ? 'B' : 'A';
   return [
-    ...orderedLiteracy(v), ...math[v], ...motor(v),
+    ...orderedLiteracy(v, results), ...math[v], ...motor(v),
     questionnaire('emotionalQ', 'emotional', 'שאלון רגשי להורים', '💛', EMOTIONAL_ITEMS, 'מלאו לפי ההתנהגות הרגילה בבית ובגן בחודש האחרון.'),
     questionnaire('socialQ', 'social', 'שאלון חברתי להורים', '🤝', SOCIAL_ITEMS, 'מלאו לפי ההתנהגות הרגילה בגן ועם חברים בחודש האחרון. מומלץ להתייעץ עם הגננת.'),
   ];
