@@ -1,12 +1,12 @@
 // Compact run summaries used by both the Gemini request and the "copy to chat" export.
-import { getAssessmentTasks, SKILLS, RATINGS, DOMAINS, DOMAIN_ORDER, MOTOR_OBSERVATION, SCALE } from '../data/assessmentData.js';
+import { getAssessmentTasks, LESSONS, SKILLS, RATINGS, DOMAINS, DOMAIN_ORDER, MOTOR_OBSERVATION, SCALE } from '../data/assessmentData.js';
 import { computeScores, aggregateTags, getCohort } from './analysis.js';
 import { LIBRARY } from '../data/activityLibrary.js';
 
 const ratingLabel = (id) => RATINGS.find((r) => r.id === id)?.label || 'לא דורג';
 
 export function compactRun(run) {
-  const tasks = getAssessmentTasks(run.itemSetVersion).filter((t) => !['learn', 'write'].includes(t.kind)); // lessons are not results
+  const tasks = getAssessmentTasks(run.itemSetVersion).filter((t) => !LESSONS.includes(t.kind)); // lessons are not results
   const scores = run.scores || computeScores(run);
   const q = run.parentQuestionnaire || {};
   const lines = tasks.map((t) => {

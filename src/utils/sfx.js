@@ -39,6 +39,22 @@ function note(freq, start, dur, { type = 'sine', gain = 0.18, overtone = true } 
   }
 }
 
+// Fingers in sand: a short, soft rustle.
+let rustle = null;
+export function sandHush() {
+  const c = getCtx();
+  if (!c || !getPrefs().sfx) return;
+  if (!rustle) {
+    rustle = c.createBuffer(1, Math.floor(c.sampleRate * 0.25), c.sampleRate);
+    const d = rustle.getChannelData(0);
+    for (let i = 0; i < d.length; i += 1) d[i] = (Math.random() * 2 - 1) * Math.sin((Math.PI * i) / d.length);
+  }
+  const s = c.createBufferSource(); const f = c.createBiquadFilter(); const g = c.createGain();
+  s.buffer = rustle; s.playbackRate.value = 0.85 + Math.random() * 0.3;
+  f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = 0.6; g.gain.value = 0.07;
+  s.connect(f); f.connect(g); g.connect(c.destination); s.start();
+}
+
 // A warm hand drum: a low tone that falls quickly, with a short slap on top.
 export function drumHit() {
   const c = getCtx();

@@ -291,12 +291,16 @@ export const SOCIAL_ITEMS = [
 
 const questionnaire = (id, domain, title, icon, items, script) => ({ id, kind: 'questionnaire', domain, area: domain, skill: null, title, icon, items, parentScript: script });
 
-// Letters come first: the child meets, says and writes all of them, then the letter tasks, and only then sounds and syllables.
+// Stops that teach and are never scored.
+export const LESSONS = ['learn', 'sand', 'write'];
+
+// Letters come first: the child meets, says, fills with sand and writes all of them, then the letter tasks, and only then sounds and syllables.
 const learnLetters = LETTER_GROUPS.flatMap((letters, i) => {
   const base = { domain: 'cognitive', area: 'literacy', skill: null, letters };
   const range = `${letters[0]}–${letters[letters.length - 1]}`;
   return [
     { ...base, id: `learn${i + 1}`, kind: 'learn', title: `מכירים אותיות ${range}`, icon: letters[0] },
+    { ...base, id: `sand${i + 1}`, kind: 'sand', title: `אותיות בחול ${range}`, icon: '🏖️' },
     { ...base, id: `write${i + 1}`, kind: 'write', title: `כותבים אותיות ${range}`, icon: '✏️' },
   ];
 });

@@ -4,6 +4,7 @@ import { STROKES } from '../data/letterStrokes.js';
 import { checkTrace, densify, lengthOf } from '../utils/traceMatch.js';
 import { saveLetter } from '../utils/letterProgress.js';
 import { useHebrewTTS } from '../hooks/useHebrewTTS.js';
+import { useOwnTouches } from '../hooks/useOwnTouches.js';
 import { emitCompanion } from '../utils/companion.js';
 import { sparkle, tapSound } from '../utils/sfx.js';
 import { useApp } from '../context/AppContext.jsx';
@@ -68,12 +69,7 @@ const grab = (el, e) => { e.preventDefault(); try { el.setPointerCapture(e.point
 // browser is told not to use them for scrolling: otherwise a phone takes the finger away after the first millimetre.
 function Board({ onDown, onMove, onUp, children }) {
   const box = useRef(null);
-  useEffect(() => {
-    const el = box.current; const keep = (e) => { if (e.cancelable) e.preventDefault(); };
-    const kinds = ['touchstart', 'touchmove'];
-    kinds.forEach((k) => el.addEventListener(k, keep, { passive: false }));
-    return () => kinds.forEach((k) => el.removeEventListener(k, keep));
-  }, []);
+  useOwnTouches(box);
   const on = (fn) => (e) => fn(e, box.current);
   return (
     <>

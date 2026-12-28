@@ -189,3 +189,27 @@ button { font-family: inherit; }
 .journey-sign { left: 28%; width: 45%; top: 24%; height: 20%; font-size: 17px; font-size: 4.5cqw; }
 .journey-icon { top: 34%; height: 38%; font-size: 26px; font-size: 7.4cqw; line-height: 1; }
 @media (prefers-reduced-motion: reduce) { .waddle, .stroll, .flap, .fly-bob { animation: none; } }
+
+/* Letters in kinetic sand: --t is the side of the wooden tray. */
+.sand { --t: min(88vw, calc(var(--h) - 23.5rem)); }
+.sand-tray { width: var(--t); height: var(--t); left: calc(50% - var(--t) / 2); top: 12.4rem; border-radius: 1.5rem; background: #f0dcb0; box-shadow: 0 0 0 0.55rem #a8743c, 0 0 0 0.75rem #7d5226, 0 1rem 1.6rem rgba(0, 0, 0, 0.35), inset 0 0.3rem 0.9rem rgba(90, 58, 20, 0.35); }
+.sand-heap { filter: drop-shadow(0 -1px 0 rgba(255, 255, 255, 0.55)) drop-shadow(0 3px 1px rgba(70, 40, 10, 0.45)); }
+.sand-title { left: 0.75rem; right: 0.75rem; top: 4.9rem; }
+.sand-title > [role=note] { margin: 0; padding: 0.2rem 0.75rem; }
+.sand-title > [role=note] > :first-child { display: none; }
+.sand-title > [role=note] > :last-child { font-size: 0.85rem; line-height: 1.3; }
+.sand-colors { left: 0; right: 0; top: calc(12.4rem + var(--t) + 1.3rem); }
+.sand-pile { width: 3rem; height: 3rem; background-origin: border-box; }
+.sand-next { right: 5.5rem; bottom: 0.75rem; }
+.sand .valley-host { pointer-events: none; width: calc(var(--h) * 0.15); height: calc(var(--h) * 0.15); left: 0; }
+@keyframes sand-jiggle { 0%, 100% { transform: none; } 25% { transform: scale(1.04, 0.97); } 50% { transform: scale(0.98, 1.03); } 75% { transform: scale(1.02, 0.99); } }
+.sand-jiggle { animation: sand-jiggle 0.6s ease-in-out 2; }
+@media (orientation: landscape) {
+  .sand { --t: calc(var(--h) - 3rem); }
+  .sand-tray { top: 1.5rem; left: calc(44% - var(--t) / 2); }
+  .sand-title { left: auto; right: 2vw; top: 5rem; width: 28vw; }
+  .sand-colors { left: auto; right: 2vw; top: auto; bottom: 5rem; width: 28vw; }
+  .sand-next { right: 2vw; width: 28vw; }
+  .sand .valley-host { width: calc(var(--h) * 0.3); height: calc(var(--h) * 0.3); left: 5vw; }
+}
+@media (prefers-reduced-motion: reduce) { .sand-jiggle { animation: none; } }
