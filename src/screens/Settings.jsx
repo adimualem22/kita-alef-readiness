@@ -9,6 +9,7 @@ import InstallBanner from '../components/InstallBanner.jsx';
 import { successChime } from '../utils/sfx.js';
 import { listen } from '../utils/speechRecognizer.js';
 import { matchLetter } from '../utils/letterMatch.js';
+import { newerVersion } from '../utils/appUpdate.js';
 import { LETTERS, nameText } from '../data/vocab.js';
 import { WHY } from '../components/SayLetter.jsx';
 
@@ -89,6 +90,25 @@ function MicSection() {
       <button type="button" disabled={busy} onClick={go} className="tap w-full rounded-xl bg-sky-500 py-3 text-lg font-bold text-white disabled:bg-mint-400">{state === 'listen' ? '👂 דברו עכשיו!' : state === 'opening' ? 'פותח מיקרופון…' : '🎤 בדוק הקשבה'}</button>
       {text.length > 0 && <p className="mt-2 text-navy-800">הטלפון כתב: <b>{text.join(' / ')}</b></p>}
       {note && <p className="mt-1 text-sm text-navy-700" role="status">{note}</p>}
+    </section>
+  );
+}
+
+// Which version the phone runs, and a way to fetch the newest one.
+function VersionSection() {
+  const [note, setNote] = useState('');
+  const go = async () => {
+    setNote('בודק…');
+    try {
+      if (await newerVersion()) { setNote('נמצאה גרסה חדשה, טוען…'); window.location.reload(); } else setNote('✅ זו הגרסה הכי חדשה.');
+    } catch { setNote('אין חיבור לאינטרנט כרגע.'); }
+  };
+  return (
+    <section className={card}>
+      <h3 className={h}>🔄 גרסת המשחק</h3>
+      <p className="mb-2 text-sm text-navy-600">הגרסה בטלפון הזה: <b dir="ltr">{__BUILD__}</b>. המשחק מתעדכן לבד כשחוזרים אליו.</p>
+      <button type="button" onClick={go} className="tap w-full rounded-xl bg-sky-500 py-3 text-lg font-bold text-white">בדיקת עדכון</button>
+      {note && <p className="mt-2 text-sm text-navy-700" role="status">{note}</p>}
     </section>
   );
 }
@@ -190,6 +210,7 @@ export default function Settings() {
         <ProfileForm initial={{ ...profile, birthMonth: String(profile.birthMonth), birthYear: String(profile.birthYear) }} submitLabel="שמירת פרופיל" onSave={async (p) => { await saveProfile(p); setSaved(true); }} />
         {saved && <p className="mt-2 text-sm text-emerald-700">הפרופיל נשמר ✔</p>}
       </section>
+      <VersionSection />
       <AudioSection />
       <MicSection />
       <ApiSection />

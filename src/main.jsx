@@ -4,6 +4,7 @@ import './index.css';
 import App from './App.jsx';
 import { AppProvider } from './context/AppContext.jsx';
 import { unlockAudio } from './utils/sfx.js';
+import { watchForUpdates } from './utils/appUpdate.js';
 
 // Unlock Web Audio + speech synthesis on the first interaction (required by mobile browsers).
 const unlock = () => {
@@ -21,6 +22,7 @@ window.addEventListener('beforeinstallprompt', (e) => {
 });
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  watchForUpdates();
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
   });

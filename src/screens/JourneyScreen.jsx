@@ -1,10 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useBack } from '../hooks/useBack.js';
 import { useApp } from '../context/AppContext.jsx';
 import { getAssessmentTasks } from '../data/assessmentData.js';
 import FactoryResetModal from '../components/FactoryResetModal.jsx';
 import AssessmentRunner from './AssessmentRunner.jsx';
 import { useHebrewTTS } from '../hooks/useHebrewTTS.js';
+import { updateIfSafe } from '../utils/appUpdate.js';
 import { tapSound } from '../utils/sfx.js';
 import CharacterPicker from '../components/CharacterPicker.jsx';
 import Collection from '../components/Collection.jsx';
@@ -40,6 +41,7 @@ export default function JourneyScreen({ goParent, goAlbum }) {
   const allDone = active && doneCount === tasks.length;
 
   useBack(picking && isCharacter(profile?.character), () => setPicking(false));
+  useEffect(() => { if (!running) updateIfSafe(); }, [running]);
   useBack(collection, () => setCollection(false));
   useBack(finished, () => setFinished(false));
   useBack(confirmReset, () => setConfirmReset(false), 3);
@@ -85,7 +87,7 @@ export default function JourneyScreen({ goParent, goAlbum }) {
   const target = order.find((i) => i >= (lastStop ?? 0)) ?? order[0] ?? tasks.length;
 
   return (
-    <div className="child-zone mx-auto max-w-lg pb-20">
+    <div data-map className="child-zone mx-auto max-w-lg pb-20">
       <StickerCelebration goAlbum={goAlbum} />
       <header className="sticky top-0 z-20 flex items-center gap-2 bg-white/90 px-3 py-2 shadow backdrop-blur">
         <div className="min-w-0 flex-1">

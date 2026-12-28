@@ -1,6 +1,6 @@
 // Service worker: network-first for HTML navigations, cache-first for same-origin static assets.
 // Cross-origin requests (Gemini API, Google Fonts) are never intercepted.
-const CACHE = 'kita-alef-v2';
+const CACHE = 'kita-alef-v3';
 const CORE = ['./', './manifest.webmanifest', './logo.svg', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -23,7 +23,7 @@ self.addEventListener('fetch', (e) => {
 
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req)
+      fetch(req.url, { cache: 'no-store' }) // the browser may hold the page for ten minutes: always ask the site
         .then((res) => {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put('./', copy));
@@ -35,10 +35,10 @@ self.addEventListener('fetch', (e) => {
   }
 
   e.respondWith(
-    caches.match(req).then((hit) => {
+    (url.searchParams.has('v') ? Promise.resolve(null) : caches.match(req)).then((hit) => {
       if (hit) return hit;
       return fetch(req).then((res) => {
-        if (res.ok) {
+        if (res.ok && !url.searchParams.has('v')) {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put(req, copy));
         }
