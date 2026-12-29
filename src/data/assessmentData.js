@@ -300,6 +300,7 @@ export const PLAY_GAMES = {
   turns: { title: 'תורי, תורך', icon: '🧱' },
   morning: { title: 'הבוקר של הדינוזאור', icon: '☀️' },
   tidy: { title: 'מסדרים את המערה', icon: '🧺' },
+  run: { title: 'ריצה ועצירה', icon: '🚦' },
   boat: { title: 'סירת הצלילים', icon: '🚣' },
   boatEnd: { title: 'איך נגמרת המילה?', icon: '🌊' },
   train: { title: 'רכבת המספרים', icon: '🚂' },
@@ -336,7 +337,8 @@ const orderedLiteracy = (v, results) => [...learnLetters, ...LITERACY_ORDER.filt
 export function getAssessmentTasks(version = 'A', results = null) {
   const v = version === 'B' ? 'B' : 'A';
   return [
-    ...orderedLiteracy(v, results), sandNumbers[0], playStop('nest', MATH), sandNumbers[1], playStop('train', MATH), ...math[v], ...motor(v),
+    ...orderedLiteracy(v, results), sandNumbers[0], playStop('nest', MATH), sandNumbers[1], playStop('train', MATH), ...math[v],
+    playStop('run', { domain: 'motor', area: 'motor' }), ...motor(v),
     questionnaire('emotionalQ', 'emotional', 'שאלון רגשי להורים', '💛', EMOTIONAL_ITEMS, 'מלאו לפי ההתנהגות הרגילה בבית ובגן בחודש האחרון.'),
     questionnaire('socialQ', 'social', 'שאלון חברתי להורים', '🤝', SOCIAL_ITEMS, 'מלאו לפי ההתנהגות הרגילה בגן ועם חברים בחודש האחרון. מומלץ להתייעץ עם הגננת.'),
   ];

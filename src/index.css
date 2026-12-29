@@ -333,3 +333,41 @@ button { font-family: inherit; }
 /* The boat stays on the water: a wide screen shows a higher part of the picture, a tall one lifts the boat. */
 .play-river .valley-pic { bottom: calc(min(var(--s) - var(--h), var(--s) * 0.3) * -1); }
 @media (max-aspect-ratio: 3/4) { .boat-in { margin-bottom: 15cqh; } }
+
+/* Run and stop: the meadow moves, the runner stays. */
+.run-ground { height: var(--s); will-change: transform; }
+.play-run .play-stage { bottom: 6.5rem; }
+.run-go { left: 50%; bottom: 1rem; transform: translateX(-50%); width: min(80vw, 22rem); padding: 1.1rem 0.5rem; }
+.play-run .sand-next { left: 0; right: 0; bottom: 1.2rem; }
+.run-pick { gap: 2cqw; }
+.run-card { width: min(22cqw, 22cqh); height: min(22cqw, 22cqh); padding: 0.2rem; }
+.run-chosen { outline: 5px solid #ffb703; outline-offset: 1px; }
+.run-light { right: 1cqw; top: 1cqh; gap: 0.35rem; padding: 0.45rem; border-radius: 1.2rem; background: #34404f; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3); }
+.run-lamp { display: flex; align-items: center; justify-content: center; width: min(17cqw, 13cqh); height: min(17cqw, 13cqh); font-size: min(10cqw, 8cqh); border-radius: 50%; background: var(--c); opacity: 0.22; transition: opacity 0.4s; }
+.run-on { opacity: 1; box-shadow: 0 0 18px 4px var(--c); }
+.run-red { --c: #f0604a; } .run-yellow { --c: #ffd046; } .run-green { --c: #52cf7e; }
+.run-breath { left: 4cqw; top: 1cqh; width: min(62cqw, 44cqh); height: min(62cqw, 44cqh); }
+.run-air { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, #ffffffe6, #bfe6ffcc); border: 4px solid #ffffffd9; transition-property: transform; transition-timing-function: ease-in-out; animation: run-air 4s ease-in-out; }
+@keyframes run-air { from { transform: scale(0.55); } }
+.run-pack { left: 50%; bottom: 0; width: min(64cqw, 50cqh); height: min(64cqw, 50cqh); transform: translateX(-50%); }
+.run-all { width: 98cqw; height: 50cqh; }
+.run-dino { inset: 0; transition: transform 0.4s ease-out; }
+.run-all .run-dino { inset: auto; width: min(32cqw, 26cqh); height: min(32cqw, 26cqh); }
+.run-lean { transform: translateX(8%) rotate(4deg); }
+.run-wind { right: 72%; top: 10%; bottom: 10%; width: 50%; }
+.run-all .run-wind { right: 60%; }
+.run-wind i { position: absolute; right: 0; height: 0.45rem; width: 100%; border-radius: 1rem; background: linear-gradient(270deg, #fffffff2, #ffffff00); animation: run-wind 0.5s linear 2 both; }
+@keyframes run-wind { from { transform: translateX(40%) scaleX(0.3); opacity: 0; } 40% { opacity: 1; } to { transform: translateX(-60%); opacity: 0; } }
+@media (orientation: landscape) {
+  .play-run .play-stage { left: 2vw; right: 33vw; top: 5rem; bottom: 0.75rem; }
+  .run-go { left: auto; right: 2vw; transform: none; width: 28vw; padding: 1rem 0.25rem; font-size: 1.35rem; }
+  .play-run .sand-next { left: auto; right: 2vw; bottom: 0.75rem; }
+  .run-card { width: min(13cqw, 34cqh); height: min(13cqw, 34cqh); }
+  .run-pick { gap: 1cqw; }
+  .run-lamp { width: 24cqh; height: 24cqh; font-size: 15cqh; }
+  .run-breath { width: min(36cqw, 84cqh); height: min(36cqw, 84cqh); left: 0; }
+  .run-pack { width: min(50cqw, 62cqh); height: min(50cqw, 62cqh); }
+  .run-all { left: 0; transform: none; width: 84cqw; height: 88cqh; }
+  .run-all .run-dino { width: min(26cqw, 50cqh); height: min(26cqw, 50cqh); }
+}
+@media (prefers-reduced-motion: reduce) { .run-wind { display: none; } .run-lean { transform: none; } }

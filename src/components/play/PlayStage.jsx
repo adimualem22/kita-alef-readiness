@@ -10,7 +10,7 @@ export default function PlayStage({ id, title, say, step, total, solved, last, o
   const { speak, stop } = useHebrewTTS();
   const rounds = Array.from({ length: total }, (_, i) => i + 1);
   return (
-    <Valley className={`feed play ${className}`} pose={pose || (solved ? 'cheer' : 'listen')} letters={rounds} lit={rounds.slice(0, step + (solved ? 1 : 0))} data-testid={`play-${id}`} data-step={step} data-solved={solved}
+    <Valley className={`feed play ${className}`} pose={pose === undefined ? (solved ? 'cheer' : 'listen') : pose} letters={rounds} lit={rounds.slice(0, step + (solved ? 1 : 0))} data-testid={`play-${id}`} data-step={step} data-solved={solved}
       onExit={() => { stop(); onExit(); }} onSkip={onSkip && (() => { stop(); onSkip(); })} {...valley}>
       {scene}
       <div dir="rtl" className="volcano-title pointer-events-none absolute z-30 flex flex-col items-center gap-1 text-center">
